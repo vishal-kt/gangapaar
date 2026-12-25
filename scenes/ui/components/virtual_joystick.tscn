@@ -1,0 +1,63 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="1_joy"]
+
+[sub_resource type="StyleBoxFlat" id="Style_base"]
+bg_color = Color(0.08, 0.1, 0.14, 0.42)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.97, 1, 0.55)
+corner_radius_top_left = 80
+corner_radius_top_right = 80
+corner_radius_bottom_right = 80
+corner_radius_bottom_left = 80
+
+[sub_resource type="StyleBoxFlat" id="Style_knob"]
+bg_color = Color(0.96, 0.97, 0.99, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.18, 0.45, 0.78, 0.9)
+corner_radius_top_left = 36
+corner_radius_top_right = 36
+corner_radius_bottom_right = 36
+corner_radius_bottom_left = 36
+
+[node name="VirtualJoystick" type="Control"]
+custom_minimum_size = Vector2(220, 220)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 220.0
+offset_bottom = 220.0
+mouse_filter = 2
+script = ExtResource("1_joy")
+base_path = NodePath("Base")
+knob_path = NodePath("Base/Knob")
+
+[node name="Base" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -80.0
+offset_right = 80.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_base")
+
+[node name="Knob" type="Panel" parent="Base"]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 46.0
+offset_right = 114.0
+offset_bottom = 114.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_knob")

@@ -1,0 +1,6 @@
+{
+  "name": "Shuklaganj Streets",
+  "description": "Offline-first Godot 4 3D open-world Android game architecture and project design set in fictionalized Shuklaganj and Maswasi, UP, India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,174 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_controller.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/touch_camera_zone.gd" id="2_camzone"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/virtual_joystick.tscn" id="3_joy"]
+
+[sub_resource type="StyleBoxFlat" id="Style_debug_bg"]
+bg_color = Color(0.05, 0.08, 0.12, 0.62)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="Style_action_btn"]
+bg_color = Color(0.11, 0.15, 0.22, 0.72)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.96, 1, 0.55)
+corner_radius_top_left = 42
+corner_radius_top_right = 42
+corner_radius_bottom_right = 42
+corner_radius_bottom_left = 42
+
+[node name="GameHUD" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+jump_button_path = NodePath("SafeMargin/RootOverlay/RightButtons/JumpButton")
+sprint_button_path = NodePath("SafeMargin/RootOverlay/RightButtons/SprintButton")
+interact_button_path = NodePath("SafeMargin/RootOverlay/RightButtons/InteractButton")
+right_buttons_root_path = NodePath("SafeMargin/RootOverlay/RightButtons")
+debug_panel_path = NodePath("SafeMargin/RootOverlay/TopLeftBar/DebugPanel")
+debug_label_path = NodePath("SafeMargin/RootOverlay/TopLeftBar/DebugPanel/DebugLabel")
+debug_toggle_button_path = NodePath("SafeMargin/RootOverlay/TopRightBar/DebugToggleButton")
+tier_toggle_button_path = NodePath("SafeMargin/RootOverlay/TopRightBar/TierToggleButton")
+safe_margin_container_path = NodePath("SafeMargin")
+
+[node name="TouchCameraZone" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.42
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_camzone")
+excluded_control_paths = Array[NodePath]([NodePath("../SafeMargin/RootOverlay/RightButtons/JumpButton"), NodePath("../SafeMargin/RootOverlay/RightButtons/SprintButton"), NodePath("../SafeMargin/RootOverlay/RightButtons/InteractButton"), NodePath("../SafeMargin/RootOverlay/TopRightBar/DebugToggleButton"), NodePath("../SafeMargin/RootOverlay/TopRightBar/TierToggleButton")])
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="RootOverlay" type="Control" parent="SafeMargin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopLeftBar" type="VBoxContainer" parent="SafeMargin/RootOverlay"]
+layout_mode = 1
+offset_right = 310.0
+offset_bottom = 96.0
+mouse_filter = 2
+
+[node name="DebugPanel" type="PanelContainer" parent="SafeMargin/RootOverlay/TopLeftBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_debug_bg")
+
+[node name="DebugLabel" type="Label" parent="SafeMargin/RootOverlay/TopLeftBar/DebugPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Godot 4.3-stable | LOW\nFPS: -- | Draws: -- | Touches: 0\nState: IDLE | Grounded: YES"
+
+[node name="TopRightBar" type="HBoxContainer" parent="SafeMargin/RootOverlay"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -244.0
+offset_bottom = 52.0
+grow_horizontal = 0
+theme_override_constants/separation = 10
+
+[node name="TierToggleButton" type="Button" parent="SafeMargin/RootOverlay/TopRightBar"]
+custom_minimum_size = Vector2(114, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+text = "GFX: LOW"
+
+[node name="DebugToggleButton" type="Button" parent="SafeMargin/RootOverlay/TopRightBar"]
+custom_minimum_size = Vector2(114, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+text = "HUD: ON"
+
+[node name="VirtualJoystick" parent="SafeMargin/RootOverlay" instance=ExtResource("3_joy")]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -232.0
+offset_right = 232.0
+offset_bottom = -12.0
+grow_vertical = 0
+
+[node name="RightButtons" type="Control" parent="SafeMargin/RootOverlay"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -250.0
+grow_horizontal = 0
+grow_vertical = 0
+pivot_offset = Vector2(260, 250)
+mouse_filter = 2
+
+[node name="InteractButton" type="Button" parent="SafeMargin/RootOverlay/RightButtons"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 56.0
+offset_right = 112.0
+offset_bottom = 156.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("Style_action_btn")
+text = "INTERACT"
+
+[node name="SprintButton" type="Button" parent="SafeMargin/RootOverlay/RightButtons"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 158.0
+offset_right = 144.0
+offset_bottom = 248.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_action_btn")
+text = "SPRINT"
+
+[node name="JumpButton" type="Button" parent="SafeMargin/RootOverlay/RightButtons"]
+layout_mode = 0
+offset_left = 152.0
+offset_top = 126.0
+offset_right = 250.0
+offset_bottom = 224.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Style_action_btn")
+text = "JUMP"
