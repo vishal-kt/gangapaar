@@ -15,7 +15,7 @@ const DEFAULT_AMBER_SEC: float = 2.5
 const DEFAULT_ALL_RED_SEC: float = 1.5
 const STOP_LINE_APPROACH_M: float = 5.5
 const PRIORITY_MAX_WAIT_SEC: float = 4.5
-const RESERVATION_TIMEOUT_SEC: float = 8.0
+const RESERVATION_TIMEOUT_SEC: float = 16.0
 
 var green_duration_sec: float = DEFAULT_GREEN_SEC
 var amber_duration_sec: float = DEFAULT_AMBER_SEC

@@ -46,13 +46,13 @@ func consume_step_delta(vehicle_id: String, bucket: SimBucket, raw_delta: float,
 			_accum_dt.erase(vehicle_id)
 			return raw_delta + prev_acc
 		SimBucket.MEDIUM:
-			if ((_tick_index + absi(slot_hash)) % 2) == 0:
+			if ((_tick_index + absi(slot_hash)) % 2) == 1:
 				_accum_dt.erase(vehicle_id)
 				return raw_delta + prev_acc
 			_accum_dt[vehicle_id] = prev_acc + raw_delta
 			return 0.0
 		_:
-			if ((_tick_index + absi(slot_hash)) % 4) == 0:
+			if ((_tick_index + absi(slot_hash)) % 4) == 3:
 				_accum_dt.erase(vehicle_id)
 				return raw_delta + prev_acc
 			_accum_dt[vehicle_id] = prev_acc + raw_delta

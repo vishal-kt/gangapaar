@@ -311,24 +311,73 @@ jobs:
           fi
           ls -lh "$DEST/android_debug.apk" "$DEST/android_release.apk"
 
+      - name: Validate Android export preset & project config
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f export_presets.cfg ]; then
+            echo "::error::Missing export_presets.cfg"
+            exit 1
+          fi
+          grep -q 'name="Android"' export_presets.cfg || { echo "::error::Missing Android preset in export_presets.cfg"; exit 1; }
+          grep -q 'platform="Android"' export_presets.cfg || { echo "::error::Missing Android platform in export_presets.cfg"; exit 1; }
+          grep -q 'architectures/arm64-v8a=true' export_presets.cfg || { echo "::error::arm64-v8a architecture is not enabled in export_presets.cfg"; exit 1; }
+          echo "Verified export_presets.cfg Android ARM64 preset."
+
       - name: Set up Java 17 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: ${{ env.JAVA_VERSION }}
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install required Android SDK packages
+      - name: Configure Android SDK & Command Line Tools
         shell: bash
         run: |
           set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            SDK_ROOT="$HOME/Android/Sdk"
+            mkdir -p "$SDK_ROOT"
+          fi
+          if [ ! -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            echo "Android cmdline-tools not found at $SDK_ROOT/cmdline-tools/latest; installing official commandlinetools..."
+            CMDLINE_ZIP="/tmp/android-cmdline-tools.zip"
+            curl -fsSL -o "$CMDLINE_ZIP" \
+              "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+            rm -rf /tmp/android-cmdline-unpack "$SDK_ROOT/cmdline-tools/latest"
+            mkdir -p /tmp/android-cmdline-unpack "$SDK_ROOT/cmdline-tools"
+            unzip -q -o "$CMDLINE_ZIP" -d /tmp/android-cmdline-unpack
+            mv /tmp/android-cmdline-unpack/cmdline-tools "$SDK_ROOT/cmdline-tools/latest"
+            rm -rf /tmp/android-cmdline-unpack "$CMDLINE_ZIP"
+          fi
+          {
+            echo "ANDROID_HOME=${SDK_ROOT}"
+            echo "ANDROID_SDK_ROOT=${SDK_ROOT}"
+          } >> "$GITHUB_ENV"
+          {
+            echo "${SDK_ROOT}/cmdline-tools/latest/bin"
+            echo "${SDK_ROOT}/platform-tools"
+            echo "${SDK_ROOT}/build-tools/${ANDROID_BUILD_TOOLS}"
+          } >> "$GITHUB_PATH"
+          echo "Configured ANDROID_HOME=${SDK_ROOT}"
+
+      - name: Install & verify required Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --version
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager \
+          sdkmanager --install \
             "platform-tools" \
             "platforms;android-${ANDROID_API_LEVEL}" \
             "build-tools;${ANDROID_BUILD_TOOLS}"
+          for bin in adb apksigner aapt2; do
+            if ! command -v "$bin" >/dev/null 2>&1; then
+              echo "::error::Required Android SDK tool '$bin' not found in PATH."
+              exit 1
+            fi
+          done
+          echo "Android SDK tools verified: $(adb --version | head -n 1)"
 
       - name: Configure temporary debug keystore & Godot editor settings
         shell: bash
@@ -426,17 +475,41 @@ jobs:
             exit 1
           fi
           unzip -t "$APK_OUTPUT" >/dev/null
-          if ! unzip -l "$APK_OUTPUT" | grep -q "lib/arm64-v8a/libgodot_android.so"; then
+          APK_LIST="$(unzip -l "$APK_OUTPUT")"
+          if ! echo "$APK_LIST" | grep -q "AndroidManifest.xml"; then
+            echo "::error::APK is missing AndroidManifest.xml!"
+            exit 1
+          fi
+          if ! echo "$APK_LIST" | grep -q "lib/arm64-v8a/libgodot_android.so"; then
             echo "::error::APK is missing lib/arm64-v8a/libgodot_android.so!"
             exit 1
           fi
+          if echo "$APK_LIST" | grep -Eq "lib/(x86|x86_64|armeabi-v7a)/|\.(dll|exe)$|libgodot\.linuxbsd"; then
+            echo "::error::APK contains unexpected non-ARM64 or desktop-only binaries!"
+            echo "$APK_LIST" | grep -E "lib/(x86|x86_64|armeabi-v7a)/|\.(dll|exe)$|libgodot\.linuxbsd" || true
+            exit 1
+          fi
+          BADGING="$(aapt2 dump badging "$APK_OUTPUT")"
+          if ! echo "$BADGING" | grep -q "package: name='com.shuklaganjstreets.prototype'"; then
+            echo "::error::Unexpected package identifier in APK badging!"
+            echo "$BADGING" | head -n 10
+            exit 1
+          fi
+          if ! echo "$BADGING" | grep -q "native-code: 'arm64-v8a'"; then
+            echo "::error::APK badging does not declare arm64-v8a native-code!"
+            echo "$BADGING" | grep "native-code" || true
+            exit 1
+          fi
+          apksigner verify "$APK_OUTPUT"
           APK_SIZE_HR="$(ls -lh "$APK_OUTPUT" | awk '{print $5}')"
           APK_SHA256="$(sha256sum "$APK_OUTPUT" | awk '{print $1}')"
           {
             echo "File: $APK_OUTPUT"
             echo "Size: $APK_SIZE_HR ($APK_BYTES bytes)"
             echo "SHA-256: $APK_SHA256"
-            echo "Architecture: arm64-v8a (verified lib/arm64-v8a/libgodot_android.so)"
+            echo "Package: com.shuklaganjstreets.prototype"
+            echo "Architecture: arm64-v8a (verified lib/arm64-v8a/libgodot_android.so & aapt2 badging)"
+            echo "Manifest & Signature: AndroidManifest.xml + apksigner verified"
             echo "Signing: ephemeral CI debug keystore (for demo/testing only)"
           } | tee build/ci/apk_info.txt
           {
@@ -444,8 +517,9 @@ jobs:
             echo "- **File:** \`$APK_OUTPUT\`"
             echo "- **Size:** \`$APK_SIZE_HR\` (\`$APK_BYTES\` bytes)"
             echo "- **SHA-256:** \`$APK_SHA256\`"
+            echo "- **Package:** \`com.shuklaganjstreets.prototype\`"
             echo "- **Architecture:** \`arm64-v8a\` verified"
-            echo "- **Signing:** Ephemeral CI debug keystore (sideloadable demo APK)"
+            echo "- **Signature:** \`apksigner verify\` passed (ephemeral CI debug keystore)"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Android ARM64 APK artifact

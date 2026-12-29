@@ -186,7 +186,7 @@ func try_spawn_on_segment(segment_id: String, category: String, force_ignore_pla
 	var has_p: bool = _has_valid_player() and not force_ignore_player_dist
 	var p_pos: Vector3 = _get_player_position()
 	var p_fwd: Vector3 = _get_player_forward()
-	var existing: Array[Vector3] = _collect_active_positions()
+	var existing: Array[Vector3] = _collect_active_positions(not force_ignore_player_dist)
 
 	if not TrafficSpawnPolicy.is_valid_spawn_candidate(
 		_road_net,
@@ -553,11 +553,11 @@ func _on_game_state_changed(new_state: int, _previous_state: int) -> void:
 		_audio_pool.set_suspended(_simulation_paused)
 
 
-func _collect_active_positions() -> Array[Vector3]:
+func _collect_active_positions(include_player_motorcycle: bool = true) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for v: TrafficVehicleBase in _pool.get_active_vehicles():
 		out.append(v.position)
-	if _player_motorcycle != null and is_instance_valid(_player_motorcycle):
+	if include_player_motorcycle and _player_motorcycle != null and is_instance_valid(_player_motorcycle):
 		out.append(_player_motorcycle.global_position if _player_motorcycle.is_inside_tree() else _player_motorcycle.position)
 	return out
 
