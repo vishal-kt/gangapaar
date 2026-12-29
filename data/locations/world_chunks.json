@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "chunk_size_meters": 96.0,
+  "origin_convention": "centered",
+  "notes": "Expandable chunk manifest. Add new chunks at any integer (cx, cz) coordinate without modifying WorldManager.",
+  "chunks": [
+    {
+      "coord": [0, 0],
+      "id": "chunk_0_0",
+      "scene_path": "res://scenes/world/chunks/chunk_0_0.tscn",
+      "biome": "bazaar",
+      "label": "Central Bazaar Crossroad"
+    },
+    {
+      "coord": [1, 0],
+      "id": "chunk_1_0",
+      "scene_path": "res://scenes/world/chunks/chunk_1_0.tscn",
+      "biome": "temple_road",
+      "label": "Gokul Baba Temple & East Road"
+    },
+    {
+      "coord": [-1, 0],
+      "id": "chunk_-1_0",
+      "scene_path": "res://scenes/world/chunks/chunk_-1_0.tscn",
+      "biome": "school_road",
+      "label": "Local School & West Road"
+    },
+    {
+      "coord": [0, 1],
+      "id": "chunk_0_1",
+      "scene_path": "res://scenes/world/chunks/chunk_0_1.tscn",
+      "biome": "residential",
+      "label": "Residential Mohalla South"
+    },
+    {
+      "coord": [0, -1],
+      "id": "chunk_0_-1",
+      "scene_path": "res://scenes/world/chunks/chunk_0_-1.tscn",
+      "biome": "farmland",
+      "label": "North Track & Fields"
+    },
+    {
+      "coord": [1, 1],
+      "id": "chunk_1_1",
+      "scene_path": "res://scenes/world/chunks/chunk_1_1.tscn",
+      "biome": "farmland",
+      "label": "Southeast Agricultural Fields"
+    },
+    {
+      "coord": [-1, 1],
+      "id": "chunk_-1_1",
+      "scene_path": "res://scenes/world/chunks/chunk_-1_1.tscn",
+      "biome": "residential",
+      "label": "Southwest Lane & Houses"
+    },
+    {
+      "coord": [1, -1],
+      "id": "chunk_1_-1",
+      "scene_path": "res://scenes/world/chunks/chunk_1_-1.tscn",
+      "biome": "farmland",
+      "label": "Northeast Orchards & Pond"
+    },
+    {
+      "coord": [-1, -1],
+      "id": "chunk_-1_-1",
+      "scene_path": "res://scenes/world/chunks/chunk_-1_-1.tscn",
+      "biome": "farmland",
+      "label": "Northwest Farmland"
+    }
+  ]
+}

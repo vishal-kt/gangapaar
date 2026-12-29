@@ -1,0 +1,205 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/motorcycle_controller.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="2_data"]
+[ext_resource type="Script" path="res://scripts/player/interactable.gd" id="3_inter"]
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_interaction.gd" id="4_vint"]
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_audio_controller.gd" id="5_vaud"]
+
+[sub_resource type="Resource" id="VehicleData_commuter"]
+script = ExtResource("2_data")
+vehicle_id = "motorcycle_01"
+display_name = "Commuter Motorcycle"
+prompt_label = "Ride Motorcycle"
+short_prompt_label = "RIDE"
+max_forward_speed_mps = 12.5
+max_reverse_speed_mps = 2.22
+acceleration_mps2 = 7.2
+braking_mps2 = 11.5
+reverse_acceleration_mps2 = 3.4
+coast_drag_mps2 = 3.8
+gravity_mps2 = 18.0
+max_steer_rate_rad = 1.95
+max_lean_deg = 15.0
+lean_smoothing = 9.0
+wheel_radius_m = 0.31
+max_dismount_speed_mps = 2.5
+camera_arm_length_delta = 1.4
+camera_height_offset_delta = 0.42
+camera_max_fov_delta_deg = 5.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chassis"]
+size = Vector3(0.68, 1.05, 1.95)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interact"]
+radius = 2.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_body_red"]
+albedo_color = Color(0.62, 0.14, 0.14, 1)
+metallic = 0.25
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="Mat_seat_dark"]
+albedo_color = Color(0.11, 0.11, 0.12, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_metal_gray"]
+albedo_color = Color(0.58, 0.60, 0.63, 1)
+metallic = 0.55
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Mat_tire_black"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_headlight"]
+albedo_color = Color(0.98, 0.95, 0.78, 1)
+emission_enabled = true
+emission = Color(0.98, 0.92, 0.68, 1)
+emission_energy_multiplier = 0.8
+roughness = 0.18
+
+[sub_resource type="StandardMaterial3D" id="Mat_taillight"]
+albedo_color = Color(0.75, 0.12, 0.10, 1)
+emission_enabled = true
+emission = Color(0.85, 0.14, 0.10, 1)
+emission_energy_multiplier = 0.6
+roughness = 0.25
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame"]
+material = SubResource("Mat_metal_gray")
+size = Vector3(0.28, 0.38, 1.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tank"]
+material = SubResource("Mat_body_red")
+size = Vector3(0.38, 0.30, 0.68)
+
+[sub_resource type="BoxMesh" id="BoxMesh_seat"]
+material = SubResource("Mat_seat_dark")
+size = Vector3(0.32, 0.16, 0.78)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wheel"]
+material = SubResource("Mat_tire_black")
+top_radius = 0.31
+bottom_radius = 0.31
+height = 0.14
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_handle"]
+material = SubResource("Mat_metal_gray")
+size = Vector3(0.74, 0.06, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_headlight"]
+material = SubResource("Mat_headlight")
+size = Vector3(0.22, 0.18, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_taillight"]
+material = SubResource("Mat_taillight")
+size = Vector3(0.20, 0.10, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mudguard"]
+material = SubResource("Mat_body_red")
+size = Vector3(0.22, 0.10, 0.50)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exhaust"]
+material = SubResource("Mat_metal_gray")
+size = Vector3(0.10, 0.10, 0.90)
+
+[node name="Motorcycle" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 21
+script = ExtResource("1_ctrl")
+vehicle_data = SubResource("VehicleData_commuter")
+visual_pivot_path = NodePath("VisualPivot")
+front_wheel_path = NodePath("VisualPivot/FrontWheel")
+rear_wheel_path = NodePath("VisualPivot/RearWheel")
+seat_anchor_path = NodePath("SeatAnchor")
+interactable_path = NodePath("Interactable")
+audio_controller_path = NodePath("VehicleAudioController")
+dismount_left_path = NodePath("DismountLeft")
+dismount_right_path = NodePath("DismountRight")
+dismount_rear_path = NodePath("DismountRear")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+shape = SubResource("BoxShape3D_chassis")
+
+[node name="VisualPivot" type="Node3D" parent="."]
+
+[node name="ChassisFrame" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("BoxMesh_frame")
+
+[node name="FuelTank" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.80, -0.18)
+mesh = SubResource("BoxMesh_tank")
+
+[node name="Seat" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0.34)
+mesh = SubResource("BoxMesh_seat")
+
+[node name="Handlebar" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -0.56)
+mesh = SubResource("BoxMesh_handle")
+
+[node name="Headlight" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, -0.78)
+mesh = SubResource("BoxMesh_headlight")
+
+[node name="TailLight" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0.84)
+mesh = SubResource("BoxMesh_taillight")
+
+[node name="FrontMudguard" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, -0.68)
+mesh = SubResource("BoxMesh_mudguard")
+
+[node name="ExhaustPipe" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.30, 0.36)
+mesh = SubResource("BoxMesh_exhaust")
+
+[node name="FrontWheel" type="Node3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, -0.68)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualPivot/FrontWheel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="RearWheel" type="Node3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0.68)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualPivot/RearWheel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="SeatAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.22)
+
+[node name="DismountLeft" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0.05, 0)
+
+[node name="DismountRight" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0.05, 0)
+
+[node name="DismountRear" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 1.95)
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("3_inter")
+interaction_id = "motorcycle_01"
+interaction_type = 5
+prompt_label = "Ride Motorcycle"
+priority = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("SphereShape3D_interact")
+
+[node name="VehicleInteraction" type="Node" parent="."]
+script = ExtResource("4_vint")
+vehicle_path = NodePath("..")
+interactable_path = NodePath("../Interactable")
+
+[node name="VehicleAudioController" type="Node" parent="."]
+script = ExtResource("5_vaud")

@@ -1,0 +1,150 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
+[ext_resource type="Script" path="res://scripts/world/landmark_trigger.gd" id="2_trigger"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.61, 0.56, 0.46, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(96, 1, 96)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector3(96, 1, 96)
+
+[sub_resource type="StandardMaterial3D" id="Mat_road"]
+albedo_color = Color(0.32, 0.31, 0.29, 1)
+roughness = 0.93
+
+[sub_resource type="BoxMesh" id="Mesh_road_ns"]
+material = SubResource("Mat_road")
+size = Vector3(6, 0.08, 96)
+
+[sub_resource type="BoxMesh" id="Mesh_road_ew"]
+material = SubResource("Mat_road")
+size = Vector3(96, 0.08, 5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_house_a"]
+albedo_color = Color(0.84, 0.72, 0.62, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Mat_house_b"]
+albedo_color = Color(0.76, 0.82, 0.72, 1)
+roughness = 0.86
+
+[sub_resource type="BoxShape3D" id="Shape_house"]
+size = Vector3(11, 4.6, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_house_a"]
+material = SubResource("Mat_house_a")
+size = Vector3(11, 4.6, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_house_b"]
+material = SubResource("Mat_house_b")
+size = Vector3(11, 4.6, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_zone_res"]
+size = Vector3(24, 4, 24)
+
+[node name="Chunk_0_1" type="Node3D"]
+script = ExtResource("1_chunk")
+chunk_coord = Vector2i(0, 1)
+chunk_id = "chunk_0_1"
+biome = "residential"
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+
+[node name="Terrain" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Terrain"]
+shape = SubResource("Shape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Terrain"]
+mesh = SubResource("Mesh_ground")
+
+[node name="Roads" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="MohallaLaneNS" type="MeshInstance3D" parent="NavigationRegion3D/Roads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("Mesh_road_ns")
+
+[node name="MohallaCrossEW" type="MeshInstance3D" parent="NavigationRegion3D/Roads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.042, 0)
+mesh = SubResource("Mesh_road_ew")
+
+[node name="Buildings" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="HouseNW" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 2.3, -12)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/HouseNW"]
+shape = SubResource("Shape_house")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/HouseNW"]
+mesh = SubResource("Mesh_house_a")
+
+[node name="HouseNE" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2.3, -12)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/HouseNE"]
+shape = SubResource("Shape_house")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/HouseNE"]
+mesh = SubResource("Mesh_house_b")
+
+[node name="HouseSW" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 2.3, 12)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/HouseSW"]
+shape = SubResource("Shape_house")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/HouseSW"]
+mesh = SubResource("Mesh_house_b")
+
+[node name="HouseSE" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2.3, 12)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/HouseSE"]
+shape = SubResource("Shape_house")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/HouseSE"]
+mesh = SubResource("Mesh_house_a")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Foliage" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="MissionZones" type="Node3D" parent="."]
+
+[node name="ZoneResidential" type="Area3D" parent="MissionZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("2_trigger")
+landmark_id = "loc_residential_houses"
+display_name = "Residential Mohalla"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MissionZones/ZoneResidential"]
+shape = SubResource("Shape_zone_res")
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="NPCSpawns" type="Node3D" parent="SpawnPoints"]
+
+[node name="SpawnResident1" type="Marker3D" parent="SpawnPoints/NPCSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.1, -6)
+
+[node name="VehicleSpawns" type="Node3D" parent="SpawnPoints"]

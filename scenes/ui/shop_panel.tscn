@@ -1,0 +1,99 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/shop_ui.gd" id="1_shop"]
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.08, 0.1, 0.14, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.78, 0.56, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+
+[node name="ShopPanel" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_shop")
+title_label_path = NodePath("Card/VBox/Header/TitleLabel")
+balance_label_path = NodePath("Card/VBox/Header/BalanceLabel")
+feedback_label_path = NodePath("Card/VBox/FeedbackLabel")
+stock_container_path = NodePath("Card/VBox/StockScroll/StockList")
+close_button_path = NodePath("Card/VBox/Header/CloseButton")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.42)
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -210.0
+offset_right = 310.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="Card/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.85, 0.5, 1)
+theme_override_font_sizes/font_size = 22
+text = "Kirana Store"
+
+[node name="BalanceLabel" type="Label" parent="Card/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.92, 0.65, 1)
+theme_override_font_sizes/font_size = 18
+text = "Balance: Rs.250"
+
+[node name="CloseButton" type="Button" parent="Card/VBox/Header"]
+custom_minimum_size = Vector2(96, 48)
+layout_mode = 2
+focus_mode = 0
+text = "CLOSE"
+
+[node name="FeedbackLabel" type="Label" parent="Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Tap an item to buy"
+
+[node name="StockScroll" type="ScrollContainer" parent="Card/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StockList" type="VBoxContainer" parent="Card/VBox/StockScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10

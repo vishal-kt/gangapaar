@@ -29,6 +29,8 @@ enum MoveState {
 @export var camera_rig_path: NodePath
 @export var visual_root_path: NodePath
 
+const _ControlMath := preload("res://scripts/utils/mobile_control_math.gd")
+
 var current_state: MoveState = MoveState.IDLE
 var _camera_rig: Node3D = null
 var _visual_root: Node3D = null
@@ -36,6 +38,8 @@ var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _last_emitted_state: StringName = &""
 var _telemetry_timer: float = 0.0
+var _step_timer: float = 0.0
+var _was_grounded: bool = true
 
 
 func _ready() -> void:
@@ -58,7 +62,13 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
+	var grounded_now: bool = is_on_floor()
+	if grounded_now and not _was_grounded and velocity.y >= -0.1:
+		AudioManager.play_sfx("land", 0.06)
+	_was_grounded = grounded_now
+
 	_update_state()
+	_update_footsteps(delta)
 	_emit_state_if_changed()
 	_emit_telemetry(delta)
 
@@ -87,6 +97,7 @@ func _handle_jump() -> void:
 		velocity.y = jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
+		AudioManager.play_sfx("jump", 0.05)
 
 
 func _handle_horizontal_movement(delta: float) -> void:
@@ -95,7 +106,12 @@ func _handle_horizontal_movement(delta: float) -> void:
 
 	var target_speed: float = 0.0
 	if move_dir.length_squared() > 0.001:
-		var sprinting: bool = InputManager.is_sprinting() and input_vec.length() > 0.45
+		var sprinting: bool = _ControlMath.compute_sprint_active(
+			false,
+			false,
+			InputManager.is_sprinting(),
+			input_vec.length()
+		)
 		target_speed = run_speed if sprinting else walk_speed * input_vec.length()
 
 	var target_vel: Vector3 = move_dir * target_speed
@@ -147,6 +163,17 @@ func _update_state() -> void:
 		current_state = MoveState.WALK
 
 
+func _update_footsteps(delta: float) -> void:
+	if current_state == MoveState.WALK or current_state == MoveState.RUN:
+		var interval: float = 0.30 if current_state == MoveState.RUN else 0.46
+		_step_timer -= delta
+		if _step_timer <= 0.0:
+			_step_timer = interval
+			AudioManager.play_sfx("footstep", 0.12)
+	else:
+		_step_timer = 0.12
+
+
 func _emit_state_if_changed() -> void:
 	var state_name: StringName = get_state_name()
 	if state_name != _last_emitted_state:
@@ -175,3 +202,26 @@ func get_state_name() -> StringName:
 			return &"FALL"
 		_:
 			return &"IDLE"
+
+
+func get_facing_yaw() -> float:
+	if _visual_root != null:
+		return _visual_root.rotation.y
+	return rotation.y
+
+
+func set_facing_yaw(yaw: float) -> void:
+	if not is_finite(yaw):
+		return
+	if _visual_root != null:
+		_visual_root.rotation.y = yaw
+	else:
+		rotation.y = yaw
+
+
+func reset_transient_state() -> void:
+	velocity = Vector3.ZERO
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
+	current_state = MoveState.IDLE
+	_emit_state_if_changed()

@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/nav_seam_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/world/chunks/chunk_0_0.tscn" id="2_ca"]
+[ext_resource type="PackedScene" path="res://scenes/world/chunks/chunk_1_0.tscn" id="3_cb"]
+
+[node name="NavSeamTest" type="Node3D"]
+script = ExtResource("1_test")
+chunk_a_scene = ExtResource("2_ca")
+chunk_b_scene = ExtResource("3_cb")
+result_label_path = NodePath("HUD/ResultLabel")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 48, 42, 65)
+current = true
+fov = 60.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 48, 25, 0)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="ResultLabel" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 760.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 24
+text = "NavSeamTest: Initializing..."

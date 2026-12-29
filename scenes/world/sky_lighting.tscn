@@ -1,0 +1,35 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_day"]
+sky_top_color = Color(0.28, 0.56, 0.88, 1)
+sky_horizon_color = Color(0.78, 0.85, 0.92, 1)
+ground_bottom_color = Color(0.32, 0.28, 0.22, 1)
+ground_horizon_color = Color(0.74, 0.72, 0.65, 1)
+
+[sub_resource type="Sky" id="Sky_day"]
+sky_material = SubResource("SkyMat_day")
+
+[sub_resource type="Environment" id="Env_mobile"]
+background_mode = 2
+sky = SubResource("Sky_day")
+ambient_light_source = 3
+ambient_light_color = Color(0.8, 0.83, 0.86, 1)
+ambient_light_energy = 0.58
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.78, 0.84, 0.88, 1)
+fog_density = 0.006
+fog_sky_affect = 0.08
+
+[node name="SkyLighting" type="Node3D"]
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 0, 24, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 55.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_mobile")

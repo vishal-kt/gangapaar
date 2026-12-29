@@ -1,0 +1,155 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/traffic/vehicles/traffic_motorcycle.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://scripts/traffic/vehicles/traffic_vehicle_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="TrafficVehicleData_bike"]
+script = ExtResource("2_data")
+vehicle_category = "motorcycle"
+display_name = "Commuter Bike"
+width_m = 0.7
+length_m = 2.0
+height_m = 1.35
+wheel_radius_m = 0.3
+max_speed_mps = 7.5
+acceleration_mps2 = 3.4
+deceleration_mps2 = 5.2
+max_turn_rate_rad = 1.95
+max_lean_deg = 12.0
+lean_smoothing = 8.0
+waypoint_reach_radius_m = 0.65
+stop_slowdown_distance_m = 3.8
+ground_offset_y = 0.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bike"]
+size = Vector3(0.7, 1.35, 2.0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bike_body"]
+albedo_color = Color(0.14, 0.38, 0.56, 1)
+metallic = 0.25
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_bike_dark"]
+albedo_color = Color(0.16, 0.16, 0.19, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_bike_tire"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_bike_metal"]
+albedo_color = Color(0.55, 0.57, 0.6, 1)
+metallic = 0.5
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_bike_light"]
+albedo_color = Color(0.98, 0.94, 0.76, 1)
+roughness = 0.22
+
+[sub_resource type="StandardMaterial3D" id="Mat_bike_tail"]
+albedo_color = Color(0.76, 0.12, 0.1, 1)
+roughness = 0.28
+
+[sub_resource type="BoxMesh" id="BoxMesh_bike_frame"]
+material = SubResource("Mat_bike_metal")
+size = Vector3(0.26, 0.34, 1.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bike_tank"]
+material = SubResource("Mat_bike_body")
+size = Vector3(0.36, 0.26, 0.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bike_seat"]
+material = SubResource("Mat_bike_dark")
+size = Vector3(0.3, 0.14, 0.72)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bike_handle"]
+material = SubResource("Mat_bike_metal")
+size = Vector3(0.68, 0.05, 0.05)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bike_wheel"]
+material = SubResource("Mat_bike_tire")
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.13
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_bike_headlight"]
+material = SubResource("Mat_bike_light")
+size = Vector3(0.2, 0.16, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bike_taillight"]
+material = SubResource("Mat_bike_tail")
+size = Vector3(0.18, 0.09, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rider_torso"]
+material = SubResource("Mat_bike_dark")
+size = Vector3(0.36, 0.48, 0.24)
+
+[sub_resource type="SphereMesh" id="SphereMesh_rider_head"]
+material = SubResource("Mat_bike_body")
+radius = 0.14
+height = 0.28
+radial_segments = 10
+rings = 6
+
+[node name="TrafficMotorcycle" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_ctrl")
+vehicle_data = SubResource("TrafficVehicleData_bike")
+visual_pivot_path = NodePath("VisualPivot")
+front_wheel_path = NodePath("VisualPivot/FrontWheel")
+rear_wheel_path = NodePath("VisualPivot/RearWheel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
+shape = SubResource("BoxShape3D_bike")
+
+[node name="VisualPivot" type="Node3D" parent="."]
+
+[node name="Frame" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+mesh = SubResource("BoxMesh_bike_frame")
+
+[node name="Tank" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, -0.18)
+mesh = SubResource("BoxMesh_bike_tank")
+
+[node name="Seat" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.32)
+mesh = SubResource("BoxMesh_bike_seat")
+
+[node name="Handlebar" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, -0.54)
+mesh = SubResource("BoxMesh_bike_handle")
+
+[node name="Headlight" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, -0.74)
+mesh = SubResource("BoxMesh_bike_headlight")
+
+[node name="TailLight" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.82)
+mesh = SubResource("BoxMesh_bike_taillight")
+
+[node name="RiderTorso" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 1.0, 0.22)
+mesh = SubResource("BoxMesh_rider_torso")
+
+[node name="RiderHead" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, 0.14)
+mesh = SubResource("SphereMesh_rider_head")
+
+[node name="FrontWheel" type="Node3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.66)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualPivot/FrontWheel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_bike_wheel")
+
+[node name="RearWheel" type="Node3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.66)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualPivot/RearWheel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_bike_wheel")

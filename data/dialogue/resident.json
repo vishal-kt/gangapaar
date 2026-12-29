@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "start_node": "greet",
+  "nodes": {
+    "greet": {
+      "text": "The bazaar lane gets dusty in the afternoon, but the tea at Ganga Raam's makes up for it. Our mohalla is just south from here.",
+      "choices": [
+        { "label": "Nice talking to you", "next": "" }
+      ]
+    }
+  }
+}

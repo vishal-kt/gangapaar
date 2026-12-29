@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "start_node": "greet",
+  "nodes": {
+    "greet": {
+      "text": "Main road stays busy all day. Mind the corner near the sweet shop when heading out toward the fields!",
+      "choices": [
+        { "label": "Thanks for the tip", "next": "" }
+      ]
+    }
+  }
+}

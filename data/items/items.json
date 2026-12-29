@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "items": [
+    { "id": "item_masala_chai", "name": "Masala Chai", "category": "food", "price": 15, "description": "Hot spiced tea in a clay kulhad." },
+    { "id": "item_samosa", "name": "Aloo Samosa", "category": "food", "price": 12, "description": "Crispy potato samosa with green chutney." },
+    { "id": "item_jalebi_box", "name": "Fresh Jalebi Box", "category": "sweets", "price": 60, "description": "Warm syrupy jalebis packed in paper box." },
+    { "id": "item_biscuit_pack", "name": "Glucose Biscuits", "category": "grocery", "price": 10, "description": "Everyday tea-time biscuit packet." },
+    { "id": "item_sugar_1kg", "name": "Sugar (1 kg)", "category": "grocery", "price": 45, "description": "Household kitchen sugar packet." },
+    { "id": "item_notebook", "name": "Ruled Notebook", "category": "stationery", "price": 30, "description": "School exercise book." },
+    { "id": "item_marigold", "name": "Marigold Garland", "category": "offering", "price": 20, "description": "Fresh orange marigold flowers for temple visit." }
+  ]
+}

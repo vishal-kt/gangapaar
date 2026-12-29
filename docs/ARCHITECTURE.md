@@ -2,7 +2,7 @@
 
 > **Engine & Tooling Truthfulness Note:** This project is architected exclusively for **Godot 4.x (GDScript 2.0, Mobile renderer)** with **Blender (glTF 2.0)** assets and **Godot Android export** (APK/AAB). Google AI Studio's native Kotlin/Gradle Android container does **not** compile or export Godot projects; we use this workspace to design, generate, review, and version the Godot `res://` files (`project.godot`, `scenes/`, `scripts/`, `data/`, `docs/`), which you open, run, profile, and export in Godot 4.x.
 
-- **Document Version:** 0.2.0 (Approved — Phase 1 Complete, Awaiting Phase 1 QA Approval)
+- **Document Version:** 0.7.9 (Phases 1–6.5 + Phase 7 Complete Stages 1–9 Living Town & Traffic Ecosystem; static audit passed 0 errors, runtime-testing-pending)
 - **Pinned Engine Version:** **Godot 4.3-stable** (`config_version=5`, `Mobile` renderer — do not silently upgrade)
 - **Target Setting:** Fictionalized small-town Uttar Pradesh inspired by Shuklaganj & Maswasi (editable layout; nine initial landmarks treated as starter content categories, not a complete representation of the real town)
 - **World Footprint Policy:** Initial **3 × 3** grid (`96 m × 96 m` chunks = `288 m × 288 m`) is strictly an **expandable starting area**, never a hard-coded limit — new chunks can be added in any `(cx, cz)` direction via `world_chunks.json` without rewriting `WorldManager`.

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "start_node": "greet",
+  "nodes": {
+    "greet": {
+      "text": "Arre wah! Hot jalebis just came out of the kadhai at Bholenath Sweets.",
+      "choices": [
+        { "label": "Buy sweets or samosas", "next": "", "action": "open_shop", "shop_id": "shop_sweets_01" },
+        { "label": "I'll come back soon", "next": "" }
+      ]
+    }
+  }
+}

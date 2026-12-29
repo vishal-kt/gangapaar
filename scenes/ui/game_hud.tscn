@@ -40,10 +40,14 @@ jump_button_path = NodePath("SafeMargin/RootOverlay/RightButtons/JumpButton")
 sprint_button_path = NodePath("SafeMargin/RootOverlay/RightButtons/SprintButton")
 interact_button_path = NodePath("SafeMargin/RootOverlay/RightButtons/InteractButton")
 right_buttons_root_path = NodePath("SafeMargin/RootOverlay/RightButtons")
+virtual_joystick_path = NodePath("SafeMargin/RootOverlay/VirtualJoystick")
 debug_panel_path = NodePath("SafeMargin/RootOverlay/TopLeftBar/DebugPanel")
 debug_label_path = NodePath("SafeMargin/RootOverlay/TopLeftBar/DebugPanel/DebugLabel")
 debug_toggle_button_path = NodePath("SafeMargin/RootOverlay/TopRightBar/DebugToggleButton")
 tier_toggle_button_path = NodePath("SafeMargin/RootOverlay/TopRightBar/TierToggleButton")
+pause_button_path = NodePath("SafeMargin/RootOverlay/TopRightBar/PauseButton")
+toast_panel_path = NodePath("SafeMargin/RootOverlay/StatusToast")
+toast_label_path = NodePath("SafeMargin/RootOverlay/StatusToast/ToastLabel")
 safe_margin_container_path = NodePath("SafeMargin")
 
 [node name="TouchCameraZone" type="Control" parent="."]
@@ -56,7 +60,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_camzone")
-excluded_control_paths = Array[NodePath]([NodePath("../SafeMargin/RootOverlay/RightButtons/JumpButton"), NodePath("../SafeMargin/RootOverlay/RightButtons/SprintButton"), NodePath("../SafeMargin/RootOverlay/RightButtons/InteractButton"), NodePath("../SafeMargin/RootOverlay/TopRightBar/DebugToggleButton"), NodePath("../SafeMargin/RootOverlay/TopRightBar/TierToggleButton")])
+excluded_control_paths = Array[NodePath]([NodePath("../SafeMargin/RootOverlay/RightButtons/JumpButton"), NodePath("../SafeMargin/RootOverlay/RightButtons/SprintButton"), NodePath("../SafeMargin/RootOverlay/RightButtons/InteractButton"), NodePath("../SafeMargin/RootOverlay/TopRightBar/DebugToggleButton"), NodePath("../SafeMargin/RootOverlay/TopRightBar/TierToggleButton"), NodePath("../SafeMargin/RootOverlay/TopRightBar/PauseButton")])
 
 [node name="SafeMargin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -82,6 +86,7 @@ offset_bottom = 96.0
 mouse_filter = 2
 
 [node name="DebugPanel" type="PanelContainer" parent="SafeMargin/RootOverlay/TopLeftBar"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Style_debug_bg")
@@ -96,7 +101,7 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -244.0
+offset_left = -348.0
 offset_bottom = 52.0
 grow_horizontal = 0
 theme_override_constants/separation = 10
@@ -113,7 +118,34 @@ custom_minimum_size = Vector2(114, 52)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 15
-text = "HUD: ON"
+text = "HUD: OFF"
+
+[node name="PauseButton" type="Button" parent="SafeMargin/RootOverlay/TopRightBar"]
+custom_minimum_size = Vector2(92, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+text = "MENU"
+
+[node name="StatusToast" type="PanelContainer" parent="SafeMargin/RootOverlay"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 60.0
+offset_right = 160.0
+offset_bottom = 98.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_debug_bg")
+
+[node name="ToastLabel" type="Label" parent="SafeMargin/RootOverlay/StatusToast"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+text = "Game saved."
 
 [node name="VirtualJoystick" parent="SafeMargin/RootOverlay" instance=ExtResource("3_joy")]
 layout_mode = 1

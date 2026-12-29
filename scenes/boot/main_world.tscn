@@ -1,23 +1,125 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=23 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/world/phase1_greybox.tscn" id="1_world"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://scenes/player/camera_rig.tscn" id="3_cam"]
-[ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/world/sky_lighting.tscn" id="1_sky"]
+[ext_resource type="Script" path="res://scripts/world/world_manager.gd" id="2_wm"]
+[ext_resource type="Script" path="res://scripts/world/chunk_loader.gd" id="3_cl"]
+[ext_resource type="Script" path="res://scripts/world/world_state_store.gd" id="4_wss"]
+[ext_resource type="Script" path="res://scripts/world/time_of_day.gd" id="5_tod"]
+[ext_resource type="Script" path="res://scripts/graphics/environment_manager.gd" id="6_env"]
+[ext_resource type="Script" path="res://scripts/npcs/npc_spawner.gd" id="7_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc_base.tscn" id="8_npc"]
+[ext_resource type="Script" path="res://scripts/npcs/dialogue_runner.gd" id="9_dlg"]
+[ext_resource type="Script" path="res://scripts/economy/shop_service.gd" id="10_shopsvc"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="11_player"]
+[ext_resource type="PackedScene" path="res://scenes/player/camera_rig.tscn" id="12_cam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="13_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_panel.tscn" id="14_dlgui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_panel.tscn" id="15_shopui"]
+[ext_resource type="Script" path="res://scripts/save/save_coordinator.gd" id="16_savecoord"]
+[ext_resource type="PackedScene" path="res://scenes/ui/save_menu.tscn" id="17_savemenu"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/motorcycle.tscn" id="18_moto"]
+[ext_resource type="PackedScene" path="res://scenes/ui/vehicle_hud.tscn" id="19_vehud"]
+[ext_resource type="Script" path="res://scripts/traffic/traffic_manager.gd" id="20_trafmgr"]
+[ext_resource type="PackedScene" path="res://scenes/traffic/vehicles/traffic_motorcycle.tscn" id="21_tbike"]
+[ext_resource type="PackedScene" path="res://scenes/traffic/vehicles/traffic_car.tscn" id="22_tcar"]
 
 [node name="MainWorld" type="Node3D"]
 
-[node name="Phase1Greybox" parent="." instance=ExtResource("1_world")]
+[node name="SkyLighting" parent="." instance=ExtResource("1_sky")]
 
-[node name="Player" parent="." instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 4)
+[node name="EnvironmentManager" type="Node" parent="."]
+script = ExtResource("6_env")
+sun_light_path = NodePath("../SkyLighting/SunLight")
+world_environment_path = NodePath("../SkyLighting/WorldEnvironment")
+
+[node name="WorldManager" type="Node3D" parent="."]
+script = ExtResource("2_wm")
+player_path = NodePath("../Player")
+chunks_container_path = NodePath("LoadedChunks")
+chunk_loader_path = NodePath("ChunkLoader")
+world_state_store_path = NodePath("WorldStateStore")
+
+[node name="ChunkLoader" type="Node" parent="WorldManager"]
+script = ExtResource("3_cl")
+
+[node name="WorldStateStore" type="Node" parent="WorldManager"]
+script = ExtResource("4_wss")
+
+[node name="TimeOfDay" type="Node" parent="WorldManager"]
+script = ExtResource("5_tod")
+sun_light_path = NodePath("../../SkyLighting/SunLight")
+
+[node name="LoadedChunks" type="Node3D" parent="WorldManager"]
+
+[node name="GameplaySystems" type="Node" parent="."]
+
+[node name="ShopService" type="Node" parent="GameplaySystems"]
+script = ExtResource("10_shopsvc")
+
+[node name="DialogueRunner" type="Node" parent="GameplaySystems"]
+script = ExtResource("9_dlg")
+
+[node name="SaveCoordinator" type="Node" parent="GameplaySystems"]
+script = ExtResource("16_savecoord")
+player_path = NodePath("../../Player")
+camera_rig_path = NodePath("../../CameraRig")
+world_manager_path = NodePath("../../WorldManager")
+world_state_store_path = NodePath("../../WorldManager/WorldStateStore")
+time_of_day_path = NodePath("../../WorldManager/TimeOfDay")
+shop_service_path = NodePath("../ShopService")
+npc_spawner_path = NodePath("../../NpcSpawner")
+dialogue_runner_path = NodePath("../DialogueRunner")
+motorcycle_path = NodePath("../../Vehicles/Motorcycle")
+
+[node name="NpcSpawner" type="Node3D" parent="."]
+script = ExtResource("7_spawner")
+npc_scene = ExtResource("8_npc")
+player_path = NodePath("../Player")
+dialogue_runner_path = NodePath("../GameplaySystems/DialogueRunner")
+traffic_manager_path = NodePath("../TrafficManager")
+
+[node name="ActivePool" type="Node3D" parent="NpcSpawner"]
+
+[node name="Player" parent="." instance=ExtResource("11_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 6)
 camera_rig_path = NodePath("../CameraRig")
 
-[node name="CameraRig" parent="." instance=ExtResource("3_cam")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 4)
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Motorcycle" parent="Vehicles" instance=ExtResource("18_moto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2, 6)
+player_path = NodePath("../../Player")
+camera_rig_path = NodePath("../../CameraRig")
+world_manager_path = NodePath("../../WorldManager")
+
+[node name="TrafficManager" type="Node3D" parent="."]
+script = ExtResource("20_trafmgr")
+motorcycle_scene = ExtResource("21_tbike")
+car_scene = ExtResource("22_tcar")
+pool_container_path = NodePath("ActivePool")
+player_path = NodePath("../Player")
+player_motorcycle_path = NodePath("../Vehicles/Motorcycle")
+world_manager_path = NodePath("../WorldManager")
+
+[node name="ActivePool" type="Node3D" parent="TrafficManager"]
+
+[node name="CameraRig" parent="." instance=ExtResource("12_cam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 6)
 target_path = NodePath("../Player")
 
 [node name="UILayer" type="CanvasLayer" parent="."]
 layer = 10
 
-[node name="GameHUD" parent="UILayer" instance=ExtResource("4_hud")]
+[node name="GameHUD" parent="UILayer" instance=ExtResource("13_hud")]
+
+[node name="VehicleHUD" parent="UILayer" instance=ExtResource("19_vehud")]
+camera_zone_path = NodePath("../GameHUD/TouchCameraZone")
+
+[node name="DialoguePanel" parent="UILayer" instance=ExtResource("14_dlgui")]
+dialogue_runner_path = NodePath("../../GameplaySystems/DialogueRunner")
+
+[node name="ShopPanel" parent="UILayer" instance=ExtResource("15_shopui")]
+shop_service_path = NodePath("../../GameplaySystems/ShopService")
+
+[node name="SaveMenu" parent="UILayer" instance=ExtResource("17_savemenu")]
+save_coordinator_path = NodePath("../../GameplaySystems/SaveCoordinator")

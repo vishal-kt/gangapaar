@@ -1,0 +1,163 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/vehicle_hud_ui.gd" id="1_vhud"]
+
+[sub_resource type="StyleBoxFlat" id="Style_veh_btn"]
+bg_color = Color(0.11, 0.15, 0.22, 0.76)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.96, 1, 0.62)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="Style_speed_bg"]
+bg_color = Color(0.05, 0.08, 0.12, 0.68)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+
+[node name="VehicleHUD" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_vhud")
+safe_margin_path = NodePath("SafeMargin")
+left_controls_path = NodePath("SafeMargin/RootOverlay/LeftSteerControls")
+right_controls_path = NodePath("SafeMargin/RootOverlay/RightDriveControls")
+steer_left_button_path = NodePath("SafeMargin/RootOverlay/LeftSteerControls/SteerLeftButton")
+steer_right_button_path = NodePath("SafeMargin/RootOverlay/LeftSteerControls/SteerRightButton")
+accel_button_path = NodePath("SafeMargin/RootOverlay/RightDriveControls/AccelButton")
+brake_button_path = NodePath("SafeMargin/RootOverlay/RightDriveControls/BrakeButton")
+dismount_button_path = NodePath("SafeMargin/RootOverlay/RightDriveControls/DismountButton")
+speed_label_path = NodePath("SafeMargin/RootOverlay/SpeedPanel/SpeedLabel")
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="RootOverlay" type="Control" parent="SafeMargin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SpeedPanel" type="PanelContainer" parent="SafeMargin/RootOverlay"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -74.0
+offset_top = -62.0
+offset_right = 74.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_speed_bg")
+
+[node name="SpeedLabel" type="Label" parent="SafeMargin/RootOverlay/SpeedPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+text = "0 km/h"
+
+[node name="LeftSteerControls" type="HBoxContainer" parent="SafeMargin/RootOverlay"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -124.0
+offset_right = 228.0
+offset_bottom = -16.0
+grow_vertical = 0
+pivot_offset = Vector2(0, 108)
+theme_override_constants/separation = 16
+
+[node name="SteerLeftButton" type="Button" parent="SafeMargin/RootOverlay/LeftSteerControls"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("Style_veh_btn")
+text = "<"
+
+[node name="SteerRightButton" type="Button" parent="SafeMargin/RootOverlay/LeftSteerControls"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("Style_veh_btn")
+text = ">"
+
+[node name="RightDriveControls" type="Control" parent="SafeMargin/RootOverlay"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -268.0
+offset_top = -236.0
+offset_right = -12.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+pivot_offset = Vector2(256, 220)
+mouse_filter = 2
+
+[node name="DismountButton" type="Button" parent="SafeMargin/RootOverlay/RightDriveControls"]
+layout_mode = 0
+offset_left = 124.0
+offset_top = 0.0
+offset_right = 252.0
+offset_bottom = 58.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_veh_btn")
+text = "EXIT"
+
+[node name="BrakeButton" type="Button" parent="SafeMargin/RootOverlay/RightDriveControls"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 104.0
+offset_right = 120.0
+offset_bottom = 212.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Style_veh_btn")
+text = "BRAKE"
+
+[node name="AccelButton" type="Button" parent="SafeMargin/RootOverlay/RightDriveControls"]
+layout_mode = 0
+offset_left = 136.0
+offset_top = 82.0
+offset_right = 252.0
+offset_bottom = 212.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Style_veh_btn")
+text = "GAS"

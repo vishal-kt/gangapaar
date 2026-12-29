@@ -1,0 +1,119 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
+[ext_resource type="Script" path="res://scripts/world/landmark_trigger.gd" id="2_trigger"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.57, 0.56, 0.44, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(96, 1, 96)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector3(96, 1, 96)
+
+[sub_resource type="StandardMaterial3D" id="Mat_road"]
+albedo_color = Color(0.24, 0.25, 0.27, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="Mesh_road_ew"]
+material = SubResource("Mat_road")
+size = Vector3(96, 0.08, 8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_school"]
+albedo_color = Color(0.68, 0.78, 0.88, 1)
+roughness = 0.84
+
+[sub_resource type="BoxShape3D" id="Shape_school_main"]
+size = Vector3(26, 6, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_school_main"]
+material = SubResource("Mat_school")
+size = Vector3(26, 6, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_wing"]
+size = Vector3(7, 5, 14)
+
+[sub_resource type="BoxMesh" id="Mesh_wing"]
+material = SubResource("Mat_school")
+size = Vector3(7, 5, 14)
+
+[sub_resource type="BoxShape3D" id="Shape_zone_school"]
+size = Vector3(28, 5, 22)
+
+[node name="Chunk_-1_0" type="Node3D"]
+script = ExtResource("1_chunk")
+chunk_coord = Vector2i(-1, 0)
+chunk_id = "chunk_-1_0"
+biome = "school_road"
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+
+[node name="Terrain" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Terrain"]
+shape = SubResource("Shape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Terrain"]
+mesh = SubResource("Mesh_ground")
+
+[node name="Roads" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="MainRoadEW" type="MeshInstance3D" parent="NavigationRegion3D/Roads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("Mesh_road_ew")
+
+[node name="Buildings" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="SchoolMainWing" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -24)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/SchoolMainWing"]
+shape = SubResource("Shape_school_main")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/SchoolMainWing"]
+mesh = SubResource("Mesh_school_main")
+
+[node name="SchoolWestWing" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.5, -13)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/SchoolWestWing"]
+shape = SubResource("Shape_wing")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/SchoolWestWing"]
+mesh = SubResource("Mesh_wing")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Foliage" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="MissionZones" type="Node3D" parent="."]
+
+[node name="ZoneSchool" type="Area3D" parent="MissionZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.5, -14)
+script = ExtResource("2_trigger")
+landmark_id = "loc_local_school"
+display_name = "Local School"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MissionZones/ZoneSchool"]
+shape = SubResource("Shape_zone_school")
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="NPCSpawns" type="Node3D" parent="SpawnPoints"]
+
+[node name="SpawnTeacher" type="Marker3D" parent="SpawnPoints/NPCSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.1, -14)
+
+[node name="VehicleSpawns" type="Node3D" parent="SpawnPoints"]

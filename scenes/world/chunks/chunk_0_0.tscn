@@ -1,0 +1,226 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
+[ext_resource type="Script" path="res://scripts/world/landmark_trigger.gd" id="2_trigger"]
+[ext_resource type="Script" path="res://scripts/graphics/surface_material_applier.gd" id="3_matapp"]
+[ext_resource type="PackedScene" path="res://scenes/effects/dust_motes.tscn" id="4_dust"]
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(96, 1, 96)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+size = Vector3(96, 1, 96)
+
+[sub_resource type="BoxMesh" id="Mesh_road_ew"]
+size = Vector3(96, 0.08, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_road_ns"]
+size = Vector3(6, 0.08, 96)
+
+[sub_resource type="BoxShape3D" id="Shape_shop_large"]
+size = Vector3(14, 4.4, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_dhaba"]
+size = Vector3(14, 4.4, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_shop_med"]
+size = Vector3(12, 4.2, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_kirana"]
+size = Vector3(12, 4.2, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_sweets"]
+size = Vector3(12, 4.2, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_awning"]
+size = Vector3(12, 0.25, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_shutter"]
+size = Vector3(6, 2.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_brick_wall"]
+size = Vector3(10, 2.2, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_brick_wall"]
+size = Vector3(10, 2.2, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_grass_verge"]
+size = Vector3(18, 0.1, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_bench"]
+size = Vector3(2.8, 0.5, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_zone_bazaar"]
+size = Vector3(20, 4, 20)
+
+[node name="Chunk_0_0" type="Node3D"]
+script = ExtResource("1_chunk")
+chunk_coord = Vector2i(0, 0)
+chunk_id = "chunk_0_0"
+biome = "bazaar"
+
+[node name="SurfaceMaterialApplier" type="Node" parent="."]
+script = ExtResource("3_matapp")
+assignments = {
+"NavigationRegion3D/Buildings/BholenathSweets/Awning": "awning_blue",
+"NavigationRegion3D/Buildings/BholenathSweets/Body": "plaster_sweets",
+"NavigationRegion3D/Buildings/BholenathSweets/Shutter": "shop_shutter",
+"NavigationRegion3D/Buildings/BrickCompoundWall/MeshInstance3D": "brick_wall",
+"NavigationRegion3D/Buildings/GangaRaamDhaba/Awning": "awning_blue",
+"NavigationRegion3D/Buildings/GangaRaamDhaba/Body": "plaster_dhaba",
+"NavigationRegion3D/Buildings/KiranaStore/Awning": "awning_blue",
+"NavigationRegion3D/Buildings/KiranaStore/Body": "plaster_kirana",
+"NavigationRegion3D/Buildings/KiranaStore/Shutter": "shop_shutter",
+"NavigationRegion3D/Roads/MainRoadEW": "concrete_road",
+"NavigationRegion3D/Roads/MarketLaneNS": "dusty_road",
+"NavigationRegion3D/Terrain/MeshInstance3D": "soil_mud",
+"Props/DhabaBench": "wood_bench",
+"Props/GrassVergeWest": "grass_vegetation"
+}
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+
+[node name="Terrain" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Terrain"]
+shape = SubResource("Shape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Terrain"]
+mesh = SubResource("Mesh_ground")
+
+[node name="Roads" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="MainRoadEW" type="MeshInstance3D" parent="NavigationRegion3D/Roads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("Mesh_road_ew")
+
+[node name="MarketLaneNS" type="MeshInstance3D" parent="NavigationRegion3D/Roads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.042, 0)
+mesh = SubResource("Mesh_road_ns")
+
+[node name="Buildings" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="GangaRaamDhaba" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.2, -16)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/GangaRaamDhaba"]
+shape = SubResource("Shape_shop_large")
+
+[node name="Body" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/GangaRaamDhaba"]
+mesh = SubResource("Mesh_dhaba")
+
+[node name="Awning" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/GangaRaamDhaba"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 5.5)
+mesh = SubResource("Mesh_awning")
+
+[node name="KiranaStore" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.1, -15)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/KiranaStore"]
+shape = SubResource("Shape_shop_med")
+
+[node name="Body" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/KiranaStore"]
+mesh = SubResource("Mesh_kirana")
+
+[node name="Awning" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/KiranaStore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 5.0)
+mesh = SubResource("Mesh_awning")
+
+[node name="Shutter" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/KiranaStore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 4.05)
+mesh = SubResource("Mesh_shutter")
+
+[node name="BholenathSweets" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 2.1, 15)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/BholenathSweets"]
+shape = SubResource("Shape_shop_med")
+
+[node name="Body" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/BholenathSweets"]
+mesh = SubResource("Mesh_sweets")
+
+[node name="Awning" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/BholenathSweets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -5.0)
+mesh = SubResource("Mesh_awning")
+
+[node name="Shutter" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/BholenathSweets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, -4.05)
+mesh = SubResource("Mesh_shutter")
+
+[node name="BrickCompoundWall" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.1, 14)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/BrickCompoundWall"]
+shape = SubResource("Shape_brick_wall")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/BrickCompoundWall"]
+mesh = SubResource("Mesh_brick_wall")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="GrassVergeWest" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.05, 19)
+mesh = SubResource("Mesh_grass_verge")
+
+[node name="DhabaBench" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.25, -10.5)
+mesh = SubResource("Mesh_bench")
+
+[node name="Foliage" type="Node3D" parent="."]
+
+[node name="DustMotes" parent="Foliage" instance=ExtResource("4_dust")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -2)
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="MissionZones" type="Node3D" parent="."]
+
+[node name="ZoneBazaar" type="Area3D" parent="MissionZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("2_trigger")
+landmark_id = "loc_bazaar_market"
+display_name = "Local Market (Central Bazaar)"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MissionZones/ZoneBazaar"]
+shape = SubResource("Shape_zone_bazaar")
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="NPCSpawns" type="Node3D" parent="SpawnPoints"]
+
+[node name="SpawnDhabaOwner" type="Marker3D" parent="SpawnPoints/NPCSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.1, -9.5)
+
+[node name="SpawnKiranaOwner" type="Marker3D" parent="SpawnPoints/NPCSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.1, -9.5)
+
+[node name="SpawnSweetsOwner" type="Marker3D" parent="SpawnPoints/NPCSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.1, 9.5)
+
+[node name="SpawnTeacherBazaar" type="Marker3D" parent="SpawnPoints/NPCSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.1, -6.5)
+
+[node name="SpawnStudentBazaar" type="Marker3D" parent="SpawnPoints/NPCSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.1, -5.5)
+
+[node name="SpawnResidentBazaar" type="Marker3D" parent="SpawnPoints/NPCSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.1, 8.5)
+
+[node name="SpawnPedestrianBazaar" type="Marker3D" parent="SpawnPoints/NPCSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.1, 1.5)
+
+[node name="VehicleSpawns" type="Node3D" parent="SpawnPoints"]
+
+[node name="MotorcycleBazaarSpot" type="Marker3D" parent="SpawnPoints/VehicleSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2, 6)

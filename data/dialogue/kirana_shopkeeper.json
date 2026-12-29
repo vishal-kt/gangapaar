@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "start_node": "greet",
+  "nodes": {
+    "greet": {
+      "text": "Welcome to Kirana Store! Biscuits, sugar, notebooks, marigold garlands—tell me what you need.",
+      "choices": [
+        { "label": "Open Kirana Store", "next": "", "action": "open_shop", "shop_id": "shop_kirana_01" },
+        { "label": "Any news from the mohalla?", "next": "news" },
+        { "label": "Maybe later", "next": "" }
+      ]
+    },
+    "news": {
+      "text": "Everyone is getting ready for evening aarti at Gokul Baba Temple. Grab marigolds before they run out!",
+      "choices": [
+        { "label": "Let me browse the shop", "next": "", "action": "open_shop", "shop_id": "shop_kirana_01" },
+        { "label": "Got it, thanks", "next": "" }
+      ]
+    }
+  }
+}

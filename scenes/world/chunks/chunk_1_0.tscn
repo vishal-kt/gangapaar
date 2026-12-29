@@ -1,0 +1,123 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
+[ext_resource type="Script" path="res://scripts/world/landmark_trigger.gd" id="2_trigger"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.6, 0.56, 0.44, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(96, 1, 96)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector3(96, 1, 96)
+
+[sub_resource type="StandardMaterial3D" id="Mat_road"]
+albedo_color = Color(0.24, 0.25, 0.27, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="Mesh_road_ew"]
+material = SubResource("Mat_road")
+size = Vector3(96, 0.08, 8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_temple_base"]
+albedo_color = Color(0.94, 0.89, 0.78, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_temple_spire"]
+albedo_color = Color(0.92, 0.5, 0.2, 1)
+roughness = 0.75
+
+[sub_resource type="BoxShape3D" id="Shape_temple_hall"]
+size = Vector3(14, 5, 12)
+
+[sub_resource type="BoxMesh" id="Mesh_temple_hall"]
+material = SubResource("Mat_temple_base")
+size = Vector3(14, 5, 12)
+
+[sub_resource type="BoxShape3D" id="Shape_spire"]
+size = Vector3(5.5, 9, 5.5)
+
+[sub_resource type="BoxMesh" id="Mesh_spire"]
+material = SubResource("Mat_temple_spire")
+size = Vector3(5.5, 9, 5.5)
+
+[sub_resource type="BoxShape3D" id="Shape_zone_temple"]
+size = Vector3(22, 5, 18)
+
+[node name="Chunk_1_0" type="Node3D"]
+script = ExtResource("1_chunk")
+chunk_coord = Vector2i(1, 0)
+chunk_id = "chunk_1_0"
+biome = "temple_road"
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+
+[node name="Terrain" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Terrain"]
+shape = SubResource("Shape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Terrain"]
+mesh = SubResource("Mesh_ground")
+
+[node name="Roads" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="MainRoadEW" type="MeshInstance3D" parent="NavigationRegion3D/Roads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("Mesh_road_ew")
+
+[node name="Buildings" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="GokulBabaTemple" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.5, -18)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/GokulBabaTemple"]
+shape = SubResource("Shape_temple_hall")
+
+[node name="HallMesh" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/GokulBabaTemple"]
+mesh = SubResource("Mesh_temple_hall")
+
+[node name="Shikhara" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7.5, -18)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/Shikhara"]
+shape = SubResource("Shape_spire")
+
+[node name="SpireMesh" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/Shikhara"]
+mesh = SubResource("Mesh_spire")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Foliage" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="MissionZones" type="Node3D" parent="."]
+
+[node name="ZoneTemple" type="Area3D" parent="MissionZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.5, -14)
+script = ExtResource("2_trigger")
+landmark_id = "loc_gokul_baba_temple"
+display_name = "Gokul Baba Temple"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MissionZones/ZoneTemple"]
+shape = SubResource("Shape_zone_temple")
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="NPCSpawns" type="Node3D" parent="SpawnPoints"]
+
+[node name="SpawnTemplePriest" type="Marker3D" parent="SpawnPoints/NPCSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.1, -9.5)
+
+[node name="VehicleSpawns" type="Node3D" parent="SpawnPoints"]

@@ -5,18 +5,38 @@ extends Node
 
 const DEADZONE_MOVE: float = 0.12
 
+var gameplay_input_enabled: bool = true
+
 var _touch_move_vector: Vector2 = Vector2.ZERO
 var _pending_look_delta: Vector2 = Vector2.ZERO
 var _touch_sprint_held: bool = false
 var _sprint_toggled_on: bool = false
 var _jump_buffered: bool = false
 var _interact_buffered: bool = false
+var _vehicle_throttle: float = 0.0
+var _vehicle_brake: float = 0.0
+var _vehicle_steer: float = 0.0
+var _dismount_buffered: bool = false
 var _active_touch_indices: Dictionary = {}
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		clear_transient_inputs()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_debug"):
 		SettingsManager.set_debug_hud_visible(not SettingsManager.show_debug_hud)
+	if event.is_action_pressed("ui_cancel"):
+		EventBus.pause_menu_requested.emit()
+		return
+	if not gameplay_input_enabled:
+		return
 	if event.is_action_pressed("jump"):
 		request_jump()
 	if event.is_action_pressed("interact"):
@@ -62,6 +82,8 @@ func set_touch_sprint_pressed(pressed: bool) -> void:
 
 
 func request_jump() -> void:
+	if not gameplay_input_enabled:
+		return
 	_jump_buffered = true
 
 
@@ -72,6 +94,8 @@ func consume_jump_pressed() -> bool:
 
 
 func request_interact() -> void:
+	if not gameplay_input_enabled:
+		return
 	_interact_buffered = true
 	EventBus.interact_requested.emit()
 
@@ -83,6 +107,8 @@ func consume_interact_pressed() -> bool:
 
 
 func get_move_vector() -> Vector2:
+	if not gameplay_input_enabled:
+		return Vector2.ZERO
 	var kb_vec: Vector2 = Vector2(
 		Input.get_axis("move_left", "move_right"),
 		Input.get_axis("move_forward", "move_backward")
@@ -93,11 +119,60 @@ func get_move_vector() -> Vector2:
 
 
 func is_sprinting() -> bool:
+	if not gameplay_input_enabled:
+		return false
 	if Input.is_action_pressed("sprint"):
 		return true
 	if SettingsManager.sprint_toggle_mode:
 		return _sprint_toggled_on
 	return _touch_sprint_held
+
+
+func set_vehicle_throttle(value: float) -> void:
+	_vehicle_throttle = clampf(value, 0.0, 1.0)
+
+
+func set_vehicle_brake(value: float) -> void:
+	_vehicle_brake = clampf(value, 0.0, 1.0)
+
+
+func set_vehicle_steer(value: float) -> void:
+	_vehicle_steer = clampf(value, -1.0, 1.0)
+
+
+func get_vehicle_throttle() -> float:
+	if not gameplay_input_enabled:
+		return 0.0
+	var kb: float = maxf(0.0, -Input.get_axis("move_forward", "move_backward"))
+	return maxf(kb, _vehicle_throttle)
+
+
+func get_vehicle_brake() -> float:
+	if not gameplay_input_enabled:
+		return 0.0
+	var kb: float = maxf(0.0, Input.get_axis("move_forward", "move_backward"))
+	return maxf(kb, _vehicle_brake)
+
+
+func get_vehicle_steer() -> float:
+	if not gameplay_input_enabled:
+		return 0.0
+	var kb: float = Input.get_axis("move_left", "move_right")
+	if absf(kb) > 0.01:
+		return clampf(kb, -1.0, 1.0)
+	return _vehicle_steer
+
+
+func request_dismount() -> void:
+	if not gameplay_input_enabled:
+		return
+	_dismount_buffered = true
+
+
+func consume_dismount_pressed() -> bool:
+	var fired: bool = _dismount_buffered
+	_dismount_buffered = false
+	return fired
 
 
 func get_active_touch_count() -> int:
@@ -111,4 +186,8 @@ func clear_transient_inputs() -> void:
 	_sprint_toggled_on = false
 	_jump_buffered = false
 	_interact_buffered = false
+	_vehicle_throttle = 0.0
+	_vehicle_brake = 0.0
+	_vehicle_steer = 0.0
+	_dismount_buffered = false
 	_active_touch_indices.clear()

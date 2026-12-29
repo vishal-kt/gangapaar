@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "npcs": [
+    {
+      "id": "npc_ganga_raam",
+      "name": "Ganga Raam",
+      "archetype": "shopkeeper",
+      "role_label": "Dhaba Owner",
+      "home_chunk": [0, 0],
+      "spawn_marker": "SpawnDhabaOwner",
+      "dialogue_path": "res://data/dialogue/dhaba_owner.json",
+      "shop_id": "shop_dhaba_01",
+      "appearance": {
+        "skin_hex": "#c8956c",
+        "top_hex": "#f2ece1",
+        "bottom_hex": "#6a5a4a",
+        "accent_hex": "#b84a2a",
+        "accessory": "apron"
+      },
+      "schedule": [
+        { "start_hour": 6, "end_hour": 22, "mode": "idle", "offset": [0.0, 0.0] },
+        { "start_hour": 22, "end_hour": 6, "mode": "wait", "offset": [0.0, -2.0] }
+      ],
+      "patrol_offsets": []
+    },
+    {
+      "id": "npc_kirana_owner",
+      "name": "Ramesh Gupta",
+      "archetype": "shopkeeper",
+      "role_label": "Kirana Shopkeeper",
+      "home_chunk": [0, 0],
+      "spawn_marker": "SpawnKiranaOwner",
+      "dialogue_path": "res://data/dialogue/kirana_shopkeeper.json",
+      "shop_id": "shop_kirana_01",
+      "appearance": {
+        "skin_hex": "#d0a078",
+        "top_hex": "#d9b44a",
+        "bottom_hex": "#4a5360",
+        "accent_hex": "#336699",
+        "accessory": "glasses"
+      },
+      "schedule": [
+        { "start_hour": 7, "end_hour": 21, "mode": "idle", "offset": [0.0, 0.0] },
+        { "start_hour": 21, "end_hour": 7, "mode": "wait", "offset": [0.0, -1.5] }
+      ],
+      "patrol_offsets": []
+    },
+    {
+      "id": "npc_sweets_owner",
+      "name": "Halwai Ji",
+      "archetype": "shopkeeper",
+      "role_label": "Sweet Maker",
+      "home_chunk": [0, 0],
+      "spawn_marker": "SpawnSweetsOwner",
+      "dialogue_path": "res://data/dialogue/sweets_shopkeeper.json",
+      "shop_id": "shop_sweets_01",
+      "appearance": {
+        "skin_hex": "#c48d64",
+        "top_hex": "#fff4e0",
+        "bottom_hex": "#7c5238",
+        "accent_hex": "#e06d53",
+        "accessory": "cap"
+      },
+      "schedule": [
+        { "start_hour": 7, "end_hour": 21, "mode": "idle", "offset": [0.0, 0.0] },
+        { "start_hour": 21, "end_hour": 7, "mode": "wait", "offset": [0.0, 1.5] }
+      ],
+      "patrol_offsets": []
+    },
+    {
+      "id": "npc_teacher_sharma",
+      "name": "Sharma Ji",
+      "archetype": "teacher",
+      "role_label": "School Teacher",
+      "home_chunk": [0, 0],
+      "spawn_marker": "SpawnTeacherBazaar",
+      "dialogue_path": "res://data/dialogue/teacher.json",
+      "shop_id": "",
+      "appearance": {
+        "skin_hex": "#c9966f",
+        "top_hex": "#6a88a8",
+        "bottom_hex": "#3b3e46",
+        "accent_hex": "#e6e2d8",
+        "accessory": "glasses"
+      },
+      "schedule": [
+        { "start_hour": 6, "end_hour": 10, "mode": "patrol", "offset": [-4.0, 0.0] },
+        { "start_hour": 10, "end_hour": 16, "mode": "idle", "offset": [2.0, 0.0] },
+        { "start_hour": 16, "end_hour": 6, "mode": "patrol", "offset": [0.0, 0.0] }
+      ],
+      "patrol_offsets": [
+        [0.0, 0.0],
+        [-10.0, 0.0],
+        [-10.0, 6.0],
+        [4.0, 6.0]
+      ]
+    },
+    {
+      "id": "npc_student_arjun",
+      "name": "Arjun",
+      "archetype": "student",
+      "role_label": "Student",
+      "home_chunk": [0, 0],
+      "spawn_marker": "SpawnStudentBazaar",
+      "dialogue_path": "res://data/dialogue/student.json",
+      "shop_id": "",
+      "appearance": {
+        "skin_hex": "#c49068",
+        "top_hex": "#d9e8f5",
+        "bottom_hex": "#2f4160",
+        "accent_hex": "#c84b31",
+        "accessory": "backpack"
+      },
+      "schedule": [
+        { "start_hour": 6, "end_hour": 9, "mode": "patrol", "offset": [0.0, 0.0] },
+        { "start_hour": 9, "end_hour": 15, "mode": "patrol", "offset": [4.0, -3.0] },
+        { "start_hour": 15, "end_hour": 6, "mode": "idle", "offset": [0.0, 0.0] }
+      ],
+      "patrol_offsets": [
+        [0.0, 0.0],
+        [8.0, 0.0],
+        [8.0, -6.0],
+        [0.0, -6.0]
+      ]
+    },
+    {
+      "id": "npc_resident_kamla",
+      "name": "Kamla Devi",
+      "archetype": "resident",
+      "role_label": "Local Resident",
+      "home_chunk": [0, 0],
+      "spawn_marker": "SpawnResidentBazaar",
+      "dialogue_path": "res://data/dialogue/resident.json",
+      "shop_id": "",
+      "appearance": {
+        "skin_hex": "#cc9970",
+        "top_hex": "#2e7d6b",
+        "bottom_hex": "#1e5b4e",
+        "accent_hex": "#e8a838",
+        "accessory": "dupatta"
+      },
+      "schedule": [
+        { "start_hour": 6, "end_hour": 12, "mode": "patrol", "offset": [0.0, 0.0] },
+        { "start_hour": 12, "end_hour": 17, "mode": "idle", "offset": [0.0, 0.0] },
+        { "start_hour": 17, "end_hour": 6, "mode": "patrol", "offset": [-4.0, 2.0] }
+      ],
+      "patrol_offsets": [
+        [0.0, 0.0],
+        [6.0, 2.0],
+        [-4.0, 4.0]
+      ]
+    },
+    {
+      "id": "npc_pedestrian_raju",
+      "name": "Raju",
+      "archetype": "pedestrian",
+      "role_label": "Passerby",
+      "home_chunk": [0, 0],
+      "spawn_marker": "SpawnPedestrianBazaar",
+      "dialogue_path": "res://data/dialogue/pedestrian.json",
+      "shop_id": "",
+      "appearance": {
+        "skin_hex": "#bc865e",
+        "top_hex": "#b85c38",
+        "bottom_hex": "#4a4e54",
+        "accent_hex": "#e5d4b3",
+        "accessory": "cap"
+      },
+      "schedule": [
+        { "start_hour": 0, "end_hour": 24, "mode": "patrol", "offset": [0.0, 0.0] }
+      ],
+      "patrol_offsets": [
+        [0.0, 0.0],
+        [18.0, 0.0],
+        [18.0, -4.0],
+        [-14.0, -4.0],
+        [-14.0, 0.0]
+      ]
+    }
+  ]
+}

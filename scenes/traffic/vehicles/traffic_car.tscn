@@ -1,0 +1,163 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/traffic/vehicles/traffic_car.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://scripts/traffic/vehicles/traffic_vehicle_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="TrafficVehicleData_car"]
+script = ExtResource("2_data")
+vehicle_category = "car"
+display_name = "Compact Hatchback"
+width_m = 1.65
+length_m = 3.6
+height_m = 1.48
+wheel_radius_m = 0.32
+max_speed_mps = 6.94
+acceleration_mps2 = 2.4
+deceleration_mps2 = 4.5
+max_turn_rate_rad = 1.25
+max_lean_deg = 0.0
+lean_smoothing = 0.0
+waypoint_reach_radius_m = 0.85
+stop_slowdown_distance_m = 5.0
+ground_offset_y = 0.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_car"]
+size = Vector3(1.65, 1.48, 3.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_car_body"]
+albedo_color = Color(0.84, 0.85, 0.86, 1)
+metallic = 0.28
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Mat_car_glass"]
+albedo_color = Color(0.14, 0.2, 0.26, 1)
+roughness = 0.18
+
+[sub_resource type="StandardMaterial3D" id="Mat_car_tire"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_car_trim"]
+albedo_color = Color(0.16, 0.17, 0.19, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_car_headlight"]
+albedo_color = Color(0.98, 0.94, 0.78, 1)
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_car_taillight"]
+albedo_color = Color(0.78, 0.12, 0.1, 1)
+roughness = 0.26
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_lower"]
+material = SubResource("Mat_car_body")
+size = Vector3(1.6, 0.56, 3.52)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_cabin"]
+material = SubResource("Mat_car_body")
+size = Vector3(1.44, 0.56, 1.94)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_glass_band"]
+material = SubResource("Mat_car_glass")
+size = Vector3(1.47, 0.3, 1.97)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_bumper"]
+material = SubResource("Mat_car_trim")
+size = Vector3(1.62, 0.18, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_light"]
+material = SubResource("Mat_car_headlight")
+size = Vector3(0.28, 0.14, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_taillight"]
+material = SubResource("Mat_car_taillight")
+size = Vector3(0.26, 0.14, 0.08)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_car_wheel"]
+material = SubResource("Mat_car_tire")
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.18
+radial_segments = 12
+rings = 1
+
+[node name="TrafficCar" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_ctrl")
+vehicle_data = SubResource("TrafficVehicleData_car")
+visual_pivot_path = NodePath("VisualPivot")
+wheel_fl_path = NodePath("VisualPivot/WheelFL")
+wheel_fr_path = NodePath("VisualPivot/WheelFR")
+wheel_rl_path = NodePath("VisualPivot/WheelRL")
+wheel_rr_path = NodePath("VisualPivot/WheelRR")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+shape = SubResource("BoxShape3D_car")
+
+[node name="VisualPivot" type="Node3D" parent="."]
+
+[node name="BodyLower" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("BoxMesh_car_lower")
+
+[node name="Cabin" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.24)
+mesh = SubResource("BoxMesh_car_cabin")
+
+[node name="GlassBand" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, 0.24)
+mesh = SubResource("BoxMesh_car_glass_band")
+
+[node name="FrontBumper" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -1.73)
+mesh = SubResource("BoxMesh_car_bumper")
+
+[node name="RearBumper" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 1.73)
+mesh = SubResource("BoxMesh_car_bumper")
+
+[node name="HeadlightL" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 0.66, -1.75)
+mesh = SubResource("BoxMesh_car_light")
+
+[node name="HeadlightR" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.66, -1.75)
+mesh = SubResource("BoxMesh_car_light")
+
+[node name="TailLightL" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 0.66, 1.75)
+mesh = SubResource("BoxMesh_car_taillight")
+
+[node name="TailLightR" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.66, 1.75)
+mesh = SubResource("BoxMesh_car_taillight")
+
+[node name="WheelFL" type="Node3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 0.32, -1.12)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualPivot/WheelFL"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_car_wheel")
+
+[node name="WheelFR" type="Node3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.32, -1.12)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualPivot/WheelFR"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_car_wheel")
+
+[node name="WheelRL" type="Node3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 0.32, 1.12)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualPivot/WheelRL"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_car_wheel")
+
+[node name="WheelRR" type="Node3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.32, 1.12)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualPivot/WheelRR"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_car_wheel")

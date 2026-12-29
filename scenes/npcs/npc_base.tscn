@@ -1,0 +1,115 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/npcs/npc_controller.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/player/interactable.gd" id="2_inter"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_body"]
+radius = 0.32
+height = 1.72
+
+[sub_resource type="SphereShape3D" id="Shape_interact"]
+radius = 2.2
+
+[sub_resource type="BoxMesh" id="Mesh_torso"]
+size = Vector3(0.46, 0.56, 0.26)
+
+[sub_resource type="BoxMesh" id="Mesh_head"]
+size = Vector3(0.28, 0.28, 0.28)
+
+[sub_resource type="BoxMesh" id="Mesh_leg"]
+size = Vector3(0.16, 0.68, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_arm"]
+size = Vector3(0.13, 0.5, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_apron"]
+size = Vector3(0.42, 0.52, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_cap"]
+size = Vector3(0.32, 0.1, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="Mat_glasses"]
+albedo_color = Color(0.12, 0.14, 0.18, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="Mesh_glasses"]
+material = SubResource("Mat_glasses")
+size = Vector3(0.24, 0.06, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_backpack"]
+size = Vector3(0.32, 0.38, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_dupatta"]
+size = Vector3(0.5, 0.14, 0.3)
+
+[node name="NpcBase" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_npc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+shape = SubResource("Shape_body")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("2_inter")
+prompt_label = "Talk"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Shape_interact")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="Torso" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+mesh = SubResource("Mesh_torso")
+
+[node name="Head" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.44, 0)
+mesh = SubResource("Mesh_head")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.36, 0)
+mesh = SubResource("Mesh_leg")
+
+[node name="RightLeg" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.36, 0)
+mesh = SubResource("Mesh_leg")
+
+[node name="LeftArm" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.02, 0)
+mesh = SubResource("Mesh_arm")
+
+[node name="RightArm" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.02, 0)
+mesh = SubResource("Mesh_arm")
+
+[node name="AccApron" type="MeshInstance3D" parent="VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.15)
+mesh = SubResource("Mesh_apron")
+
+[node name="AccCap" type="MeshInstance3D" parent="VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+mesh = SubResource("Mesh_cap")
+
+[node name="AccGlasses" type="MeshInstance3D" parent="VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.46, 0.15)
+mesh = SubResource("Mesh_glasses")
+
+[node name="AccBackpack" type="MeshInstance3D" parent="VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -0.2)
+mesh = SubResource("Mesh_backpack")
+
+[node name="AccDupatta" type="MeshInstance3D" parent="VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0)
+mesh = SubResource("Mesh_dupatta")

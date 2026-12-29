@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "start_node": "greet",
+  "nodes": {
+    "greet": {
+      "text": "Hi! I'm heading through the bazaar—Sharma Ji gives extra homework if you forget a ruled notebook!",
+      "choices": [
+        { "label": "Good luck with class!", "next": "" }
+      ]
+    }
+  }
+}

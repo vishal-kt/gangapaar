@@ -1,0 +1,79 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.5, 0.56, 0.36, 1)
+roughness = 0.96
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(96, 1, 96)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector3(96, 1, 96)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pond"]
+albedo_color = Color(0.26, 0.52, 0.66, 1)
+roughness = 0.25
+
+[sub_resource type="BoxMesh" id="Mesh_pond"]
+material = SubResource("Mat_pond")
+size = Vector3(26, 0.1, 22)
+
+[sub_resource type="StandardMaterial3D" id="Mat_tree_canopy"]
+albedo_color = Color(0.24, 0.46, 0.22, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="Mesh_canopy"]
+material = SubResource("Mat_tree_canopy")
+size = Vector3(4, 3.5, 4)
+
+[node name="Chunk_1_-1" type="Node3D"]
+script = ExtResource("1_chunk")
+chunk_coord = Vector2i(1, -1)
+chunk_id = "chunk_1_-1"
+biome = "farmland"
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+
+[node name="Terrain" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Terrain"]
+shape = SubResource("Shape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Terrain"]
+mesh = SubResource("Mesh_ground")
+
+[node name="Roads" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Buildings" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="PondPlaceholder" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.05, -8)
+mesh = SubResource("Mesh_pond")
+
+[node name="Foliage" type="Node3D" parent="."]
+
+[node name="OrchardTree1" type="MeshInstance3D" parent="Foliage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.5, -14)
+mesh = SubResource("Mesh_canopy")
+
+[node name="OrchardTree2" type="MeshInstance3D" parent="Foliage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 3.5, 8)
+mesh = SubResource("Mesh_canopy")
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="MissionZones" type="Node3D" parent="."]
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="NPCSpawns" type="Node3D" parent="SpawnPoints"]
+
+[node name="VehicleSpawns" type="Node3D" parent="SpawnPoints"]

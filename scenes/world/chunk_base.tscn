@@ -1,0 +1,28 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
+
+[node name="ChunkBase" type="Node3D"]
+script = ExtResource("1_chunk")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+
+[node name="Terrain" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Roads" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Buildings" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Foliage" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="MissionZones" type="Node3D" parent="."]
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="NPCSpawns" type="Node3D" parent="SpawnPoints"]
+
+[node name="VehicleSpawns" type="Node3D" parent="SpawnPoints"]

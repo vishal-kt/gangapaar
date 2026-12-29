@@ -1,0 +1,85 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.54, 0.52, 0.36, 1)
+roughness = 0.96
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(96, 1, 96)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector3(96, 1, 96)
+
+[sub_resource type="StandardMaterial3D" id="Mat_shed"]
+albedo_color = Color(0.72, 0.68, 0.6, 1)
+roughness = 0.88
+
+[sub_resource type="BoxShape3D" id="Shape_shed"]
+size = Vector3(6, 3.2, 5)
+
+[sub_resource type="BoxMesh" id="Mesh_shed"]
+material = SubResource("Mat_shed")
+size = Vector3(6, 3.2, 5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_crop"]
+albedo_color = Color(0.38, 0.6, 0.25, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Mesh_crop"]
+material = SubResource("Mat_crop")
+size = Vector3(38, 0.25, 38)
+
+[node name="Chunk_-1_-1" type="Node3D"]
+script = ExtResource("1_chunk")
+chunk_coord = Vector2i(-1, -1)
+chunk_id = "chunk_-1_-1"
+biome = "farmland"
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+
+[node name="Terrain" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Terrain"]
+shape = SubResource("Shape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Terrain"]
+mesh = SubResource("Mesh_ground")
+
+[node name="Roads" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Buildings" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="TubeWellShed" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.6, 14)
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Buildings/TubeWellShed"]
+shape = SubResource("Shape_shed")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/TubeWellShed"]
+mesh = SubResource("Mesh_shed")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="FarmlandPlot" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.125, -10)
+mesh = SubResource("Mesh_crop")
+
+[node name="Foliage" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="MissionZones" type="Node3D" parent="."]
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="NPCSpawns" type="Node3D" parent="SpawnPoints"]
+
+[node name="VehicleSpawns" type="Node3D" parent="SpawnPoints"]

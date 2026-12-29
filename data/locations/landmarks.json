@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "notes": "Fictionalized starter landmark categories inspired by Shuklaganj and Maswasi, UP. Positions are editable approximations, not exact geographic claims.",
+  "landmarks": [
+    {
+      "id": "loc_bazaar_market",
+      "name": "Local Market (Central Bazaar)",
+      "category": "market",
+      "chunk": [0, 0],
+      "world_position": [0.0, 0.0, 0.0],
+      "unlocked_by_default": true,
+      "description": "Bustling fictionalized main crossroad linking shops, eateries, and side lanes."
+    },
+    {
+      "id": "loc_ganga_raam_dhaba",
+      "name": "Ganga Raam Dhaba",
+      "category": "eatery",
+      "chunk": [0, 0],
+      "world_position": [-18.0, 0.0, -16.0],
+      "unlocked_by_default": true,
+      "description": "Roadside tea and meal dhaba facing the main corridor."
+    },
+    {
+      "id": "loc_kirana_store",
+      "name": "Kirana Store",
+      "category": "shop",
+      "chunk": [0, 0],
+      "world_position": [16.0, 0.0, -15.0],
+      "unlocked_by_default": true,
+      "description": "Neighborhood grocery shop stocking daily essentials."
+    },
+    {
+      "id": "loc_bholenath_sweets",
+      "name": "Bholenath Sweets",
+      "category": "shop",
+      "chunk": [0, 0],
+      "world_position": [17.0, 0.0, 15.0],
+      "unlocked_by_default": true,
+      "description": "Popular sweet shop along the southern bazaar frontage."
+    },
+    {
+      "id": "loc_main_road",
+      "name": "Main Road Corridor",
+      "category": "road",
+      "chunk": [0, 0],
+      "world_position": [0.0, 0.0, 0.0],
+      "unlocked_by_default": true,
+      "description": "Primary east-west town artery connecting school, bazaar, and temple."
+    },
+    {
+      "id": "loc_gokul_baba_temple",
+      "name": "Gokul Baba Temple",
+      "category": "temple",
+      "chunk": [1, 0],
+      "world_position": [98.0, 0.0, -14.0],
+      "unlocked_by_default": false,
+      "description": "Quiet town temple courtyard east of the bazaar."
+    },
+    {
+      "id": "loc_local_school",
+      "name": "Local School",
+      "category": "school",
+      "chunk": [-1, 0],
+      "world_position": [-98.0, 0.0, -16.0],
+      "unlocked_by_default": true,
+      "description": "Small-town school building with playground yard on the western road."
+    },
+    {
+      "id": "loc_residential_houses",
+      "name": "Residential Mohalla",
+      "category": "residential",
+      "chunk": [0, 1],
+      "world_position": [0.0, 0.0, 96.0],
+      "unlocked_by_default": true,
+      "description": "Lanes lined with single- and double-story residential homes."
+    },
+    {
+      "id": "loc_countryside_fields",
+      "name": "Countryside & Agricultural Fields",
+      "category": "countryside",
+      "chunk": [1, 1],
+      "world_position": [96.0, 0.0, 96.0],
+      "unlocked_by_default": true,
+      "description": "Open dirt tracks surrounded by seasonal crop plots."
+    }
+  ]
+}

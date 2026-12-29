@@ -3,6 +3,8 @@
 class_name VirtualJoystick
 extends Control
 
+const _ControlMath := preload("res://scripts/utils/mobile_control_math.gd")
+
 @export var max_radius: float = 68.0
 @export var deadzone_ratio: float = 0.14
 @export var floating_origin: bool = false
@@ -27,10 +29,29 @@ func _ready() -> void:
 	_apply_visual_settings()
 	_reset_knob()
 	EventBus.settings_changed.connect(_on_settings_changed)
+	visibility_changed.connect(_on_visibility_changed)
+
+
+func _exit_tree() -> void:
+	if EventBus.settings_changed.is_connected(_on_settings_changed):
+		EventBus.settings_changed.disconnect(_on_settings_changed)
+	if visibility_changed.is_connected(_on_visibility_changed):
+		visibility_changed.disconnect(_on_visibility_changed)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if _touch_index != -1:
+			_release_touch()
+
+
+func _on_visibility_changed() -> void:
+	if not visible and _touch_index != -1:
+		_release_touch()
 
 
 func _input(event: InputEvent) -> void:
-	if GameManager.current_state != GameManager.GameState.PLAYING:
+	if GameManager.current_state != GameManager.GameState.PLAYING or not is_visible_in_tree():
 		if _touch_index != -1:
 			_release_touch()
 		return
@@ -60,14 +81,13 @@ func _input(event: InputEvent) -> void:
 func _update_stick(finger_global_pos: Vector2) -> void:
 	var offset: Vector2 = finger_global_pos - _active_center_global
 	var clamped: Vector2 = offset.limit_length(max_radius)
-	var normalized: Vector2 = clamped / max_radius
-
-	if normalized.length() < deadzone_ratio:
-		InputManager.set_touch_move_vector(Vector2.ZERO)
-	else:
-		# Remap joystick magnitude so walking starts smoothly past deadzone.
-		var remapped_len: float = (normalized.length() - deadzone_ratio) / (1.0 - deadzone_ratio)
-		InputManager.set_touch_move_vector(normalized.normalized() * clampf(remapped_len, 0.0, 1.0))
+	var move_vec: Vector2 = _ControlMath.compute_joystick_vector(
+		offset,
+		max_radius,
+		deadzone_ratio,
+		SettingsManager.joystick_sensitivity
+	)
+	InputManager.set_touch_move_vector(move_vec)
 
 	if _knob != null and _base != null:
 		_knob.position = (_base.size * 0.5) + clamped - (_knob.size * 0.5)
@@ -87,11 +107,12 @@ func _reset_knob() -> void:
 
 
 func _on_settings_changed(setting_key: StringName) -> void:
-	if setting_key == &"joystick_scale" or setting_key == &"control_opacity":
+	if setting_key == &"joystick_scale" or setting_key == &"control_opacity" or setting_key == &"control_layout":
 		_apply_visual_settings()
 
 
 func _apply_visual_settings() -> void:
+	var layout_scale: float = 0.90 if SettingsManager.control_layout == SettingsManager.LAYOUT_COMPACT else 1.0
 	modulate.a = SettingsManager.control_opacity
 	pivot_offset = size * 0.5
-	scale = Vector2.ONE * SettingsManager.joystick_scale
+	scale = Vector2.ONE * (SettingsManager.joystick_scale * layout_scale)

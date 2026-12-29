@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "start_node": "greet",
+  "nodes": {
+    "greet": {
+      "text": "Good morning! The school sits down the west road. Picking up a fresh notebook from Kirana Store before class.",
+      "choices": [
+        { "label": "Where is the school?", "next": "dir" },
+        { "label": "Have a good day, Sharma Ji", "next": "" }
+      ]
+    },
+    "dir": {
+      "text": "Walk straight west along the main concrete road past Ganga Raam Dhaba. You'll see the blue school building on the right.",
+      "choices": [
+        { "label": "Thank you!", "next": "" }
+      ]
+    }
+  }
+}
