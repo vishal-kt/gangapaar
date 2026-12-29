@@ -1,0 +1,359 @@
+name: Godot 4.3 CI & Android ARM64 Build
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      export_android:
+        description: "Also export the Android ARM64 debug APK artifact"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.3-stable"
+  GODOT_TEMPLATE_DIR: "4.3.stable"
+  GODOT_LINUX_ZIP: "Godot_v4.3-stable_linux.x86_64.zip"
+  GODOT_LINUX_BIN: "Godot_v4.3-stable_linux.x86_64"
+  GODOT_TEMPLATES_TPZ: "Godot_v4.3-stable_export_templates.tpz"
+  JAVA_VERSION: "17"
+  ANDROID_API_LEVEL: "34"
+  ANDROID_BUILD_TOOLS: "34.0.0"
+  APK_OUTPUT: "build/demo/shuklaganj_streets_demo_arm64.apk"
+
+jobs:
+  validate-and-test:
+    name: Static Audit & Headless Tests (Godot 4.3-stable)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Prepare CI output directories
+        run: mkdir -p build/ci build/demo
+
+      - name: Run static project validation
+        run: |
+          set -euo pipefail
+          python3 tools/validate_project.py --report build/ci/static_validation_report.md
+
+      - name: Cache Godot 4.3-stable Linux binary
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/godot-4.3-stable-linux
+          key: godot-linux-${{ env.GODOT_VERSION }}-v1
+
+      - name: Download & install Godot 4.3-stable
+        shell: bash
+        run: |
+          set -euo pipefail
+          CACHE_DIR="$HOME/.cache/godot-4.3-stable-linux"
+          mkdir -p "$CACHE_DIR"
+          if [ ! -f "$CACHE_DIR/$GODOT_LINUX_BIN" ]; then
+            echo "Downloading $GODOT_LINUX_ZIP..."
+            curl -fsSL -o "/tmp/$GODOT_LINUX_ZIP" \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_LINUX_ZIP}"
+            unzip -q -o "/tmp/$GODOT_LINUX_ZIP" -d "$CACHE_DIR"
+            rm -f "/tmp/$GODOT_LINUX_ZIP"
+          fi
+          chmod +x "$CACHE_DIR/$GODOT_LINUX_BIN"
+          sudo ln -sf "$CACHE_DIR/$GODOT_LINUX_BIN" /usr/local/bin/godot
+          INSTALLED_VER="$(godot --version)"
+          echo "Installed Godot version: $INSTALLED_VER"
+          if [[ "$INSTALLED_VER" != *"4.3.stable"* ]]; then
+            echo "::error::Expected Godot 4.3.stable, got: $INSTALLED_VER"
+            exit 1
+          fi
+
+      - name: Cache Godot .godot import data
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', '**/*.tscn', '**/*.gdshader', 'assets/**', 'data/**') }}
+          restore-keys: |
+            godot-import-${{ env.GODOT_VERSION }}-
+
+      - name: Import project resources (headless)
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --import --quit 2>&1 | tee build/ci/godot_import.log
+
+      - name: Run headless automated test suite
+        id: run-tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless -s res://tests/run_tests.gd 2>&1 | tee build/ci/test_results.log
+          if ! grep -q "Result:" build/ci/test_results.log; then
+            echo "::error::Test runner did not emit a 'Result:' summary line."
+            exit 1
+          fi
+          SUMMARY_LINE="$(grep 'Result:' build/ci/test_results.log | tail -n 1)"
+          echo "summary=$SUMMARY_LINE" >> "$GITHUB_OUTPUT"
+          PASSED="$(echo "$SUMMARY_LINE" | sed -nE 's/.*Result: ([0-9]+) passed, ([0-9]+) failed.*/\1/p')"
+          FAILED="$(echo "$SUMMARY_LINE" | sed -nE 's/.*Result: ([0-9]+) passed, ([0-9]+) failed.*/\2/p')"
+          if [ -z "$PASSED" ] || [ -z "$FAILED" ]; then
+            echo "::error::Could not parse test counts from: $SUMMARY_LINE"
+            exit 1
+          fi
+          if [ "$PASSED" -le 0 ] || [ "$FAILED" -gt 0 ]; then
+            echo "::error::Tests failed or did not run: $SUMMARY_LINE"
+            exit 1
+          fi
+
+      - name: Publish test summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Shuklaganj Streets — Static Audit & Headless Tests"
+            echo ""
+            if [ -f build/ci/static_validation_report.md ]; then
+              cat build/ci/static_validation_report.md
+              echo ""
+            fi
+            echo "### Headless Test Runner"
+            if [ -f build/ci/test_results.log ]; then
+              echo '```text'
+              grep -E "===|Result:|FAIL:|ERROR:|SCRIPT ERROR:" build/ci/test_results.log | tail -n 40 || true
+              echo '```'
+            else
+              echo "Test log not generated."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test reports & logs artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shuklaganj-Streets-Test-Reports
+          path: |
+            build/ci/static_validation_report.md
+            build/ci/godot_import.log
+            build/ci/test_results.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  export-android-arm64:
+    name: Export Android ARM64 Debug APK (Godot 4.3-stable)
+    needs: validate-and-test
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.export_android }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare CI output directories
+        run: mkdir -p build/ci build/demo
+
+      - name: Cache Godot 4.3-stable Linux binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/godot-4.3-stable-linux
+          key: godot-linux-${{ env.GODOT_VERSION }}-v1
+
+      - name: Download & install Godot 4.3-stable
+        shell: bash
+        run: |
+          set -euo pipefail
+          CACHE_DIR="$HOME/.cache/godot-4.3-stable-linux"
+          mkdir -p "$CACHE_DIR"
+          if [ ! -f "$CACHE_DIR/$GODOT_LINUX_BIN" ]; then
+            echo "Downloading $GODOT_LINUX_ZIP..."
+            curl -fsSL -o "/tmp/$GODOT_LINUX_ZIP" \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_LINUX_ZIP}"
+            unzip -q -o "/tmp/$GODOT_LINUX_ZIP" -d "$CACHE_DIR"
+            rm -f "/tmp/$GODOT_LINUX_ZIP"
+          fi
+          chmod +x "$CACHE_DIR/$GODOT_LINUX_BIN"
+          sudo ln -sf "$CACHE_DIR/$GODOT_LINUX_BIN" /usr/local/bin/godot
+          INSTALLED_VER="$(godot --version)"
+          echo "Installed Godot version: $INSTALLED_VER"
+          if [[ "$INSTALLED_VER" != *"4.3.stable"* ]]; then
+            echo "::error::Expected Godot 4.3.stable, got: $INSTALLED_VER"
+            exit 1
+          fi
+
+      - name: Cache Godot 4.3-stable export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.3.stable
+          key: godot-templates-${{ env.GODOT_VERSION }}-v1
+
+      - name: Download & install Godot 4.3-stable export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEST="$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}"
+          mkdir -p "$DEST"
+          if [ ! -f "$DEST/android_debug.apk" ] || [ ! -f "$DEST/android_release.apk" ]; then
+            echo "Downloading $GODOT_TEMPLATES_TPZ..."
+            curl -fsSL -o "/tmp/$GODOT_TEMPLATES_TPZ" \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_TEMPLATES_TPZ}"
+            rm -rf /tmp/godot_tpl_extract
+            mkdir -p /tmp/godot_tpl_extract
+            unzip -q -o "/tmp/$GODOT_TEMPLATES_TPZ" \
+              "templates/android_debug.apk" \
+              "templates/android_release.apk" \
+              "templates/version.txt" \
+              -d /tmp/godot_tpl_extract
+            mv /tmp/godot_tpl_extract/templates/* "$DEST/"
+            rm -rf /tmp/godot_tpl_extract "/tmp/$GODOT_TEMPLATES_TPZ"
+          fi
+          ls -lh "$DEST/android_debug.apk" "$DEST/android_release.apk"
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-${ANDROID_API_LEVEL}" \
+            "build-tools;${ANDROID_BUILD_TOOLS}"
+
+      - name: Configure temporary debug keystore & Godot editor settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="/tmp/ci_debug.keystore"
+          rm -f "$KEYSTORE_PATH"
+          keytool -keyalg RSA -genkeypair \
+            -alias androiddebugkey \
+            -keypass android \
+            -keystore "$KEYSTORE_PATH" \
+            -storepass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -validity 9999 \
+            -deststoretype pkcs12
+
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          export/android/debug_keystore = "${KEYSTORE_PATH}"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=${KEYSTORE_PATH}"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
+          } >> "$GITHUB_ENV"
+
+      - name: Cache Godot .godot import data
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', '**/*.tscn', '**/*.gdshader', 'assets/**', 'data/**') }}
+          restore-keys: |
+            godot-import-${{ env.GODOT_VERSION }}-
+
+      - name: Import project resources (headless)
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --import --quit 2>&1 | tee build/ci/godot_export_import.log
+
+      - name: Export Android ARM64 debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f "$APK_OUTPUT"
+          godot --headless --export-debug "Android" "$APK_OUTPUT" 2>&1 | tee build/ci/android_export.log
+
+      - name: Verify exported ARM64 APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f "$APK_OUTPUT" ]; then
+            echo "::error::APK file was not created at $APK_OUTPUT"
+            exit 1
+          fi
+          APK_BYTES="$(stat -c%s "$APK_OUTPUT")"
+          if [ "$APK_BYTES" -lt 1048576 ]; then
+            echo "::error::Exported APK is unexpectedly small (${APK_BYTES} bytes)."
+            exit 1
+          fi
+          unzip -t "$APK_OUTPUT" >/dev/null
+          if ! unzip -l "$APK_OUTPUT" | grep -q "lib/arm64-v8a/libgodot_android.so"; then
+            echo "::error::APK is missing lib/arm64-v8a/libgodot_android.so!"
+            exit 1
+          fi
+          APK_SIZE_HR="$(ls -lh "$APK_OUTPUT" | awk '{print $5}')"
+          APK_SHA256="$(sha256sum "$APK_OUTPUT" | awk '{print $1}')"
+          {
+            echo "File: $APK_OUTPUT"
+            echo "Size: $APK_SIZE_HR ($APK_BYTES bytes)"
+            echo "SHA-256: $APK_SHA256"
+            echo "Architecture: arm64-v8a (verified lib/arm64-v8a/libgodot_android.so)"
+            echo "Signing: ephemeral CI debug keystore (for demo/testing only)"
+          } | tee build/ci/apk_info.txt
+          {
+            echo "## Android ARM64 Demo APK"
+            echo "- **File:** \`$APK_OUTPUT\`"
+            echo "- **Size:** \`$APK_SIZE_HR\` (\`$APK_BYTES\` bytes)"
+            echo "- **SHA-256:** \`$APK_SHA256\`"
+            echo "- **Architecture:** \`arm64-v8a\` verified"
+            echo "- **Signing:** Ephemeral CI debug keystore (sideloadable demo APK)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Android ARM64 APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shuklaganj-Streets-Android-ARM64
+          path: |
+            build/demo/shuklaganj_streets_demo_arm64.apk
+            build/ci/apk_info.txt
+            build/ci/android_export.log
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload export log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shuklaganj-Streets-Android-Export-Log
+          path: |
+            build/ci/godot_export_import.log
+            build/ci/android_export.log
+          if-no-files-found: warn
+          retention-days: 14
