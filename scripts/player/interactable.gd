@@ -18,7 +18,7 @@ enum InteractionType {
 @export var interaction_id: String = ""
 @export var interaction_type: InteractionType = InteractionType.TALK
 @export var prompt_label: String = "Interact"
-@export var priority: int = 1
+@export var interaction_priority: int = 1
 @export var enabled: bool = true
 @export var payload: Dictionary = {}
 

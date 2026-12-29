@@ -557,26 +557,104 @@ def main() -> int:
                     errors.append(f"Missing class member in {gf}:{idx}: {cn}.{mem}")
     record("GDScript hygiene & static cross-refs", be, f"{len(gd_files)} scripts")
 
-    # 9. Zero-autoload test isolation & runner registration
+    # 9. Zero-autoload test isolation, native property collisions, local arity & runner registration
     be = len(errors)
+    native_props = {
+        "Node": {"name", "owner", "parent", "multiplayer", "process_mode", "process_priority", "process_physics_priority", "process_thread_group", "process_thread_group_order", "process_thread_messages", "physics_interpolation_mode", "auto_translate_mode", "editor_description", "unique_name_in_owner", "scene_file_path"},
+        "Node3D": {"transform", "global_transform", "position", "global_position", "rotation", "global_rotation", "rotation_degrees", "global_rotation_degrees", "quaternion", "global_quaternion", "basis", "global_basis", "scale", "rotation_edit_mode", "rotation_order", "top_level", "visible", "visibility_parent"},
+        "CollisionObject3D": {"disable_mode", "collision_layer", "collision_mask", "collision_priority", "input_ray_pickable", "input_capture_on_drag", "axis_lock_linear_x", "axis_lock_linear_y", "axis_lock_linear_z", "axis_lock_angular_x", "axis_lock_angular_y", "axis_lock_angular_z"},
+        "Area3D": {"monitoring", "monitorable", "priority", "gravity_space_override", "gravity_point", "gravity_point_unit_distance", "gravity_point_center", "gravity_direction", "gravity", "linear_damp_space_override", "linear_damp", "angular_damp_space_override", "angular_damp", "wind_force_magnitude", "wind_attenuation_factor", "wind_source_path", "audio_bus_override", "audio_bus_name", "reverb_bus_enabled", "reverb_bus_name", "reverb_bus_amount", "reverb_bus_uniformity"},
+        "CharacterBody3D": {"motion_mode", "up_direction", "velocity", "slide_on_ceiling", "max_slides", "wall_min_slide_angle", "floor_stop_on_slope", "floor_constant_speed", "floor_block_on_wall", "floor_max_angle", "floor_snap_length", "platform_on_leave", "platform_floor_layers", "platform_wall_layers", "safe_margin"},
+        "Resource": {"resource_local_to_scene", "resource_path", "resource_name", "resource_scene_unique_id"},
+    }
+    inherit_chain = {
+        "Area3D": ["Node", "Node3D", "CollisionObject3D", "Area3D"],
+        "CharacterBody3D": ["Node", "Node3D", "CollisionObject3D", "CharacterBody3D"],
+        "StaticBody3D": ["Node", "Node3D", "CollisionObject3D"],
+        "RigidBody3D": ["Node", "Node3D", "CollisionObject3D"],
+        "Node3D": ["Node", "Node3D"],
+        "Node": ["Node"],
+        "Control": ["Node"],
+        "CanvasLayer": ["Node"],
+        "Resource": ["Resource"],
+    }
+    for gf in gd_files:
+        g_lines = open(gf, "r", encoding="utf-8").read().splitlines()
+        ext = None
+        for gl in g_lines:
+            me = re.match(r"^extends\s+(\w+)", gl.strip())
+            if me:
+                ext = me.group(1)
+                break
+        if ext and ext in inherit_chain:
+            blocked: Set[str] = set()
+            for base_cls in inherit_chain[ext]:
+                blocked |= native_props.get(base_cls, set())
+            for idx, gl in enumerate(g_lines, 1):
+                mv = re.match(r"^(?:@export(?:\([^)]*\))?\s+)?(?:static\s+)?var\s+(\w+)", gl.strip())
+                if mv and mv.group(1) in blocked:
+                    errors.append(f"Native property redefinition in {gf}:{idx}: {ext}.{mv.group(1)}")
+
     for tf in sorted(glob.glob("tests/*.gd")):
-        for idx, line in enumerate(strip_comments_and_strings_lines(open(tf, "r", encoding="utf-8").read()), 1):
+        t_raw = open(tf, "r", encoding="utf-8").read()
+        t_clean_lines = strip_comments_and_strings_lines(t_raw)
+        for idx, line in enumerate(t_clean_lines, 1):
             for al in AUTOLOAD_NAMES:
                 if re.search(rf"\b{al}\b", line):
                     errors.append(f"Direct autoload ref in headless test {tf}:{idx}: {al}")
-    rt_path = "tests/run_tests.gd"
+        local_defs = {}
+        for dm in re.finditer(r"static\s+func\s+(\w+)\s*\(([^)]*)\)", t_raw, re.S):
+            fname = dm.group(1)
+            p_str = dm.group(2).strip()
+            if not p_str:
+                local_defs[fname] = (0, 0)
+            else:
+                params = [p.strip() for p in p_str.split(",") if p.strip()]
+                req = sum(1 for p in params if "=" not in p)
+                local_defs[fname] = (req, len(params))
+        for idx, line in enumerate(t_clean_lines, 1):
+            st = line.strip()
+            if not st or st.startswith("static func") or st.startswith("func"):
+                continue
+            for fname, (min_a, max_a) in local_defs.items():
+                for cm in re.finditer(rf"(?<![.\w]){re.escape(fname)}\s*\(", st):
+                    pos = cm.end()
+                    depth = 1
+                    commas = 0
+                    has_arg = False
+                    while pos < len(st) and depth > 0:
+                        ch = st[pos]
+                        if ch in "([{":
+                            depth += 1
+                        elif ch in ")]}":
+                            depth -= 1
+                        elif ch == "," and depth == 1:
+                            commas += 1
+                        elif depth == 1 and not ch.isspace():
+                            has_arg = True
+                        pos += 1
+                    if depth == 0:
+                        argc = (commas + 1) if has_arg else 0
+                        if argc < min_a or argc > max_a:
+                            errors.append(f"Test arity mismatch in {tf}:{idx}: {fname}() got {argc}, expected {min_a}..{max_a}")
+
+    for req_runner in ["tests/run_tests.gd", "tests/run_tests.tscn", "tests/run_tests_scene.gd", "tests/test_suite_runner.gd", "tests/verify_scripts.tscn", "tests/verify_scripts.gd"]:
+        if not os.path.exists(req_runner):
+            errors.append(f"Missing test runner file: {req_runner}")
+
+    reg_path = "tests/test_suite_runner.gd" if os.path.exists("tests/test_suite_runner.gd") else "tests/run_tests.gd"
     suite_files: List[str] = []
     total_tests = 0
-    if not os.path.exists(rt_path):
-        errors.append("Missing tests/run_tests.gd")
-    else:
-        rt_txt = open(rt_path, "r", encoding="utf-8").read()
-        suite_files = re.findall(r'"(res://tests/[^"]+\.gd)"', rt_txt)
+    if os.path.exists(reg_path):
+        rt_txt = open(reg_path, "r", encoding="utf-8").read()
+        suite_files = re.findall(r'"(res://tests/test_[^"]+\.gd)"', rt_txt)
         for sf in suite_files:
             dp = sf[6:]
             if os.path.exists(dp):
                 total_tests += len(re.findall(r"^(?:static\s+)?func\s+(_?test_\w+)\s*\(", open(dp, "r", encoding="utf-8").read(), re.M))
         for tf in sorted(glob.glob("tests/test_*.gd")):
+            if tf == "tests/test_suite_runner.gd":
+                continue
             if f"res://{tf.replace(os.sep, '/')}" not in suite_files:
                 warnings.append(f"Unregistered test file: {tf}")
     record("Test runner & zero-autoload isolation", be, f"{len(suite_files)} suites, {total_tests} test funcs")

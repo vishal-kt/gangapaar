@@ -190,7 +190,7 @@ script = ExtResource("3_inter")
 interaction_id = "motorcycle_01"
 interaction_type = 5
 prompt_label = "Ride Motorcycle"
-priority = 2
+interaction_priority = 2
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)

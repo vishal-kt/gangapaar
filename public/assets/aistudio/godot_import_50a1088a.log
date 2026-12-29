@@ -1,0 +1,52 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Could not resolve external class member "priority".
+          at: GDScript::reload (res://scripts/npcs/npc_controller.gd:125)
+ERROR: Failed to load script "res://scripts/npcs/npc_controller.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "priority".
+          at: GDScript::reload (res://scripts/npcs/npc_controller.gd:125)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/npcs/npc_spawner.gd:-1)
+ERROR: Failed to load script "res://scripts/npcs/npc_spawner.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Member "priority" redefined (original in native class 'Area3D')
+          at: GDScript::reload (res://scripts/player/interactable.gd:21)
+ERROR: Failed to load script "res://scripts/player/interactable.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "priority".
+          at: GDScript::reload (res://scripts/player/interaction_detector.gd:81)
+ERROR: Failed to load script "res://scripts/player/interaction_detector.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Member "priority" redefined (original in native class 'Area3D')
+          at: GDScript::reload (res://scripts/player/interactable.gd:21)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/vehicles/motorcycle_controller.gd:-1)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/save/save_coordinator.gd:-1)
+ERROR: Failed to load script "res://scripts/save/save_coordinator.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Member "priority" redefined (original in native class 'Area3D')
+          at: GDScript::reload (res://scripts/player/interactable.gd:21)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/vehicles/vehicle_interaction.gd:-1)
+ERROR: Failed to load script "res://scripts/vehicles/vehicle_interaction.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "priority".
+          at: GDScript::reload (res://scripts/npcs/npc_controller.gd:125)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/test_phase3_systems.gd:-1)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "priority".
+          at: GDScript::reload (res://scripts/npcs/npc_controller.gd:125)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/test_phase4_save.gd:-1)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "priority".
+          at: GDScript::reload (res://scripts/npcs/npc_controller.gd:125)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/test_phase7_stage6_pedestrians.gd:-1)
+SCRIPT ERROR: Parse Error: Too many arguments for "_test_05_dismounted_player_near_parked_bike_safe()" call. Expected at most 1 but received 2.
+          at: GDScript::reload (res://tests/test_phase7_stage9_integration.gd:18)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/run_tests.gd:-1)
+ERROR: Failed to load script "res://tests/run_tests.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)

@@ -15,7 +15,7 @@ static func run_all() -> Dictionary:
 	_test_02_multi_vehicle_bazaar_intersection_conflict_safe(state, rn)
 	_test_03_simultaneous_pedestrian_and_live_traffic(state, rn)
 	_test_04_player_bike_near_traffic_protected(state, rn)
-	_test_05_dismounted_player_near_parked_bike_safe(state, rn)
+	_test_05_dismounted_player_near_parked_bike_safe(state)
 	_test_06_pause_resume_preserves_state(state, rn)
 	_test_07_live_tier_cycles_keep_pool_healthy(state, rn)
 	_test_08_world_reload_clears_all_nodes(state, rn)

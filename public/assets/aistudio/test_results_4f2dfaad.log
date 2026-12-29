@@ -1,0 +1,91 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+SCRIPT ERROR: Compile Error: Identifier not found: EventBus
+          at: GDScript::reload (res://scripts/graphics/environment_manager.gd:23)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "priority".
+          at: GDScript::reload (res://scripts/npcs/npc_controller.gd:125)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/test_phase3_systems.gd:-1)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "priority".
+          at: GDScript::reload (res://scripts/npcs/npc_controller.gd:125)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/test_phase4_save.gd:-1)
+SCRIPT ERROR: Compile Error: Identifier not found: DataRegistry
+          at: GDScript::reload (res://scripts/traffic/traffic_manager.gd:58)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/test_phase7_stage4_manager.gd:-1)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "priority".
+          at: GDScript::reload (res://scripts/npcs/npc_controller.gd:125)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/test_phase7_stage6_pedestrians.gd:-1)
+SCRIPT ERROR: Compile Error: Identifier not found: EventBus
+          at: GDScript::reload (res://scripts/managers/game_manager.gd:26)
+SCRIPT ERROR: Compile Error: Identifier not found: AudioManager
+          at: GDScript::reload (res://scripts/traffic/traffic_audio_pool.gd:19)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/test_phase7_stage7_player_audio.gd:-1)
+SCRIPT ERROR: Compile Error: Identifier not found: DataRegistry
+          at: GDScript::reload (res://scripts/traffic/traffic_manager.gd:58)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/test_phase7_stage8_optimization.gd:-1)
+SCRIPT ERROR: Parse Error: Too many arguments for "_test_05_dismounted_player_near_parked_bike_safe()" call. Expected at most 1 but received 2.
+          at: GDScript::reload (res://tests/test_phase7_stage9_integration.gd:18)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://tests/run_tests.gd:-1)
+ERROR: Failed to load script "res://tests/run_tests.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+=== Shuklaganj Streets — Headless Static/Logic Tests ===
+SCRIPT ERROR: Invalid call. Nonexistent function 'compute_lighting_profile' in base 'GDScript'.
+          at: _test_environment_lighting_continuity (res://tests/test_phase3_systems.gd:187)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_npc_pool_state_reset (res://tests/test_phase3_systems.gd:254)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_21_npc_stable_id_persistent_state (res://tests/test_phase4_save.gd:402)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_22_pooled_npc_reset_before_restore (res://tests/test_phase4_save.gd:413)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_23_npc_dialogue_state_reset (res://tests/test_phase4_save.gd:430)
+SCRIPT ERROR: Compile Error: Identifier not found: EventBus
+          at: GDScript::reload (res://scripts/vehicles/motorcycle_controller.gd:96)
+ERROR: Failed to load script "res://scripts/vehicles/motorcycle_controller.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Compile Error: Identifier not found: EventBus
+          at: GDScript::reload (res://scripts/vehicles/motorcycle_controller.gd:96)
+SCRIPT ERROR: Parse Error: Member "priority" redefined (original in native class 'Area3D')
+          at: GDScript::reload (res://scripts/player/interactable.gd:21)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/vehicles/vehicle_interaction.gd:-1)
+ERROR: Failed to load script "res://scripts/vehicles/vehicle_interaction.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_04_active_caps_all_three_tiers (res://tests/test_phase7_stage4_manager.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_05_spawn_port_validation (res://tests/test_phase7_stage4_manager.gd:143)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_07_invalid_route_and_unloaded_chunk (res://tests/test_phase7_stage4_manager.gd:167)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_08_duplicate_spawn_position_blocked (res://tests/test_phase7_stage4_manager.gd:178)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_10_chunk_unload_releases_affected_only (res://tests/test_phase7_stage4_manager.gd:200)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_11_vehicle_category_restrictions_enforced (res://tests/test_phase7_stage4_manager.gd:218)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_13_cleanup_frees_and_resets_pool (res://tests/test_phase7_stage4_manager.gd:239)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_09_npc_pool_reset_clears_crossing_state (res://tests/test_phase7_stage6_pedestrians.gd:127)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_10_chunk_unload_safety_during_crossing (res://tests/test_phase7_stage6_pedestrians.gd:137)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_09_audio_pool_bounded_to_two_voices (res://tests/test_phase7_stage7_player_audio.gd:103)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_10_audio_pool_stops_on_suspend_or_empty (res://tests/test_phase7_stage7_player_audio.gd:110)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_08_live_tier_switch_preserves_valid_pool (res://tests/test_phase7_stage8_optimization.gd:134)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_09_repeated_spawn_despawn_reuses_nodes (res://tests/test_phase7_stage8_optimization.gd:149)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_10_perf_snapshot_keys_accurate (res://tests/test_phase7_stage8_optimization.gd:163)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _test_11_chunk_transition_forgets_lod_entries (res://tests/test_phase7_stage8_optimization.gd:184)
+SCRIPT ERROR: Invalid call. Nonexistent function 'run_all' in base 'GDScript'.
+          at: _init (res://tests/run_tests.gd:23)

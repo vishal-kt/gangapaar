@@ -78,7 +78,7 @@ func _update_focus() -> void:
 			continue
 		if cand.enabled:
 			var dist: float = origin.distance_to(cand.global_position)
-			var score: float = float(cand.priority) * 4.0 - dist
+			var score: float = float(cand.interaction_priority) * 4.0 - dist
 			if score > best_score:
 				best_score = score
 				best = cand

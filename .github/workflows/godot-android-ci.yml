@@ -96,31 +96,105 @@ jobs:
             godot-import-${{ env.GODOT_VERSION }}-
 
       - name: Import project resources (headless)
+        timeout-minutes: 4
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --import --quit 2>&1 | tee build/ci/godot_import.log
+          set +e
+          timeout --kill-after=15s 180s godot --headless --import --quit 2>&1 | tee build/ci/godot_import.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          set -e
+          if [ "$EXIT_CODE" -eq 124 ]; then
+            echo "::error::Godot resource import timed out after 180 seconds."
+            tail -n 40 build/ci/godot_import.log || true
+            exit 124
+          fi
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "::error::Godot resource import exited with code $EXIT_CODE."
+            exit "$EXIT_CODE"
+          fi
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Compile Error:|Failed to load script" build/ci/godot_import.log; then
+            echo "::error::Godot resource import reported script/parse errors:"
+            grep -En "SCRIPT ERROR:|Parse Error:|Compile Error:|Failed to load script" build/ci/godot_import.log || true
+            exit 1
+          fi
+
+      - name: Verify all GDScript files compile (Godot 4.3-stable)
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          timeout --kill-after=15s 120s godot --headless --path . res://tests/verify_scripts.tscn 2>&1 | tee build/ci/script_compile.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          set -e
+          if [ "$EXIT_CODE" -eq 124 ]; then
+            echo "::error::GDScript compilation check timed out after 120 seconds."
+            tail -n 40 build/ci/script_compile.log || true
+            exit 124
+          fi
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "::error::GDScript compilation check failed with exit code $EXIT_CODE."
+            tail -n 40 build/ci/script_compile.log || true
+            exit "$EXIT_CODE"
+          fi
+          if ! grep -q "CompileResult:" build/ci/script_compile.log; then
+            echo "::error::Compilation verifier did not emit a 'CompileResult:' summary line."
+            exit 1
+          fi
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Compile Error:|COMPILE FAIL:|Failed to load script" build/ci/script_compile.log; then
+            echo "::error::GDScript compilation check reported errors."
+            grep -En "SCRIPT ERROR:|Parse Error:|Compile Error:|COMPILE FAIL:|Failed to load script" build/ci/script_compile.log || true
+            exit 1
+          fi
+          COMP_LINE="$(grep 'CompileResult:' build/ci/script_compile.log | tail -n 1)"
+          COMP_OK="$(echo "$COMP_LINE" | sed -nE 's/.*CompileResult: ([0-9]+) ok, ([0-9]+) failed.*/\1/p')"
+          COMP_FAIL="$(echo "$COMP_LINE" | sed -nE 's/.*CompileResult: ([0-9]+) ok, ([0-9]+) failed.*/\2/p')"
+          if [ -z "$COMP_OK" ] || [ -z "$COMP_FAIL" ] || [ "$COMP_OK" -le 0 ] || [ "$COMP_FAIL" -gt 0 ]; then
+            echo "::error::Invalid or failing compilation summary: $COMP_LINE"
+            exit 1
+          fi
 
       - name: Run headless automated test suite
         id: run-tests
+        timeout-minutes: 6
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless -s res://tests/run_tests.gd 2>&1 | tee build/ci/test_results.log
+          set +e
+          timeout --kill-after=15s 300s godot --headless --path . res://tests/run_tests.tscn 2>&1 | tee build/ci/test_results.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          set -e
+          if [ "$EXIT_CODE" -eq 124 ]; then
+            echo "::error::Headless test runner timed out after 300 seconds and was terminated."
+            tail -n 50 build/ci/test_results.log || true
+            exit 124
+          fi
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "::error::Headless test runner exited with code $EXIT_CODE."
+            tail -n 50 build/ci/test_results.log || true
+            exit "$EXIT_CODE"
+          fi
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Compile Error:|Failed to load script" build/ci/test_results.log; then
+            echo "::error::Headless test runner log contains script/compile errors."
+            grep -En "SCRIPT ERROR:|Parse Error:|Compile Error:|Failed to load script" build/ci/test_results.log || true
+            exit 1
+          fi
           if ! grep -q "Result:" build/ci/test_results.log; then
             echo "::error::Test runner did not emit a 'Result:' summary line."
             exit 1
           fi
           SUMMARY_LINE="$(grep 'Result:' build/ci/test_results.log | tail -n 1)"
           echo "summary=$SUMMARY_LINE" >> "$GITHUB_OUTPUT"
-          PASSED="$(echo "$SUMMARY_LINE" | sed -nE 's/.*Result: ([0-9]+) passed, ([0-9]+) failed.*/\1/p')"
-          FAILED="$(echo "$SUMMARY_LINE" | sed -nE 's/.*Result: ([0-9]+) passed, ([0-9]+) failed.*/\2/p')"
-          if [ -z "$PASSED" ] || [ -z "$FAILED" ]; then
+          PASSED="$(echo "$SUMMARY_LINE" | sed -nE 's/.*Result: ([0-9]+) passed, ([0-9]+) failed, ([0-9]+) skipped.*/\1/p')"
+          FAILED="$(echo "$SUMMARY_LINE" | sed -nE 's/.*Result: ([0-9]+) passed, ([0-9]+) failed, ([0-9]+) skipped.*/\2/p')"
+          SKIPPED="$(echo "$SUMMARY_LINE" | sed -nE 's/.*Result: ([0-9]+) passed, ([0-9]+) failed, ([0-9]+) skipped.*/\3/p')"
+          if [ -z "$PASSED" ] || [ -z "$FAILED" ] || [ -z "$SKIPPED" ]; then
             echo "::error::Could not parse test counts from: $SUMMARY_LINE"
             exit 1
           fi
-          if [ "$PASSED" -le 0 ] || [ "$FAILED" -gt 0 ]; then
-            echo "::error::Tests failed or did not run: $SUMMARY_LINE"
+          if [ "$PASSED" -le 0 ] || [ "$FAILED" -gt 0 ] || [ "$SKIPPED" -gt 0 ]; then
+            echo "::error::Tests failed, were skipped, or did not run: $SUMMARY_LINE"
             exit 1
           fi
 
@@ -129,16 +203,25 @@ jobs:
         shell: bash
         run: |
           {
-            echo "## Shuklaganj Streets — Static Audit & Headless Tests"
+            echo "## Shuklaganj Streets — Static Audit, Compilation & Headless Tests"
             echo ""
             if [ -f build/ci/static_validation_report.md ]; then
               cat build/ci/static_validation_report.md
               echo ""
             fi
+            echo "### GDScript Compilation Check"
+            if [ -f build/ci/script_compile.log ]; then
+              echo '```text'
+              grep -E "===|CompileResult:|COMPILE FAIL:|ERROR:|SCRIPT ERROR:|Parse Error:|Compile Error:" build/ci/script_compile.log | tail -n 40 || true
+              echo '```'
+            else
+              echo "Compilation log not generated."
+            fi
+            echo ""
             echo "### Headless Test Runner"
             if [ -f build/ci/test_results.log ]; then
               echo '```text'
-              grep -E "===|Result:|FAIL:|ERROR:|SCRIPT ERROR:" build/ci/test_results.log | tail -n 40 || true
+              grep -E "===|Suites loaded:|STOP:|Result:|FAIL:|ERROR:|SCRIPT ERROR:|Parse Error:|Compile Error:" build/ci/test_results.log | tail -n 50 || true
               echo '```'
             else
               echo "Test log not generated."
@@ -153,6 +236,7 @@ jobs:
           path: |
             build/ci/static_validation_report.md
             build/ci/godot_import.log
+            build/ci/script_compile.log
             build/ci/test_results.log
           if-no-files-found: warn
           retention-days: 14
@@ -160,7 +244,7 @@ jobs:
   export-android-arm64:
     name: Export Android ARM64 Debug APK (Godot 4.3-stable)
     needs: validate-and-test
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.export_android }}
+    if: ${{ !cancelled() && success() && (github.event_name != 'workflow_dispatch' || inputs.export_android) }}
     runs-on: ubuntu-22.04
     timeout-minutes: 30
 
@@ -288,17 +372,45 @@ jobs:
             godot-import-${{ env.GODOT_VERSION }}-
 
       - name: Import project resources (headless)
+        timeout-minutes: 4
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --import --quit 2>&1 | tee build/ci/godot_export_import.log
+          set +e
+          timeout --kill-after=15s 180s godot --headless --import --quit 2>&1 | tee build/ci/godot_export_import.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          set -e
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "::error::Export resource import failed with exit code $EXIT_CODE."
+            tail -n 40 build/ci/godot_export_import.log || true
+            exit "$EXIT_CODE"
+          fi
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Compile Error:|Failed to load script" build/ci/godot_export_import.log; then
+            echo "::error::Export resource import reported script/parse errors."
+            grep -En "SCRIPT ERROR:|Parse Error:|Compile Error:|Failed to load script" build/ci/godot_export_import.log || true
+            exit 1
+          fi
 
       - name: Export Android ARM64 debug APK
+        timeout-minutes: 15
         shell: bash
         run: |
           set -euo pipefail
           rm -f "$APK_OUTPUT"
-          godot --headless --export-debug "Android" "$APK_OUTPUT" 2>&1 | tee build/ci/android_export.log
+          set +e
+          timeout --kill-after=15s 600s godot --headless --export-debug "Android" "$APK_OUTPUT" 2>&1 | tee build/ci/android_export.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          set -e
+          if [ "$EXIT_CODE" -eq 124 ]; then
+            echo "::error::Android ARM64 export timed out after 600 seconds."
+            tail -n 50 build/ci/android_export.log || true
+            exit 124
+          fi
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "::error::Android ARM64 export failed with exit code $EXIT_CODE."
+            tail -n 50 build/ci/android_export.log || true
+            exit "$EXIT_CODE"
+          fi
 
       - name: Verify exported ARM64 APK
         shell: bash

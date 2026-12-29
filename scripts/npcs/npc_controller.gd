@@ -122,7 +122,7 @@ func activate_from_profile(profile: Dictionary, spawn_world_pos: Vector3, curren
 		_interactable.monitorable = true
 		_interactable.interaction_id = "talk_" + npc_id
 		_interactable.prompt_label = "Talk to %s" % npc_name
-		_interactable.priority = 2 if archetype == "shopkeeper" else 1
+		_interactable.interaction_priority = 2 if archetype == "shopkeeper" else 1
 
 	var raw_appearance: Variant = profile.get("appearance", {})
 	_apply_appearance(raw_appearance as Dictionary if raw_appearance is Dictionary else {})
