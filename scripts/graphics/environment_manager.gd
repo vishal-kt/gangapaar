@@ -158,8 +158,16 @@ func apply_lighting_for_minutes(total_minutes: int) -> void:
 		env.fog_density = float(profile["fog_density"])
 		if env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
 			var sky_mat: ProceduralSkyMaterial = env.sky.sky_material as ProceduralSkyMaterial
-			sky_mat.sky_horizon_color = (profile["fog_color"] as Color).lightened(0.08)
-			sky_mat.ground_horizon_color = (profile["fog_color"] as Color).darkened(0.06)
+			var fog_c: Color = profile["fog_color"] as Color
+			var phase_str: String = str(profile["phase"])
+			sky_mat.sky_horizon_color = fog_c.lightened(0.08)
+			sky_mat.ground_horizon_color = fog_c.darkened(0.06)
+			if phase_str == "dusk":
+				sky_mat.sky_top_color = Color(0.11, 0.16, 0.30, 1.0)
+			elif phase_str == "evening":
+				sky_mat.sky_top_color = Color(0.24, 0.38, 0.64, 1.0)
+			else:
+				sky_mat.sky_top_color = Color(0.22, 0.50, 0.84, 1.0)
 
 
 func _apply_graphics_tier() -> void:
@@ -178,9 +186,13 @@ func _apply_graphics_tier() -> void:
 			else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		)
 		_sun_light.shadow_blur = 0.7 if is_low else (1.8 if is_high else 1.4)
+		_sun_light.shadow_bias = 0.05 if is_low else 0.035
+		_sun_light.shadow_normal_bias = 1.8 if is_low else 1.4
+		_sun_light.directional_shadow_fade_start = 0.8
 
 	if _world_env != null and _world_env.environment != null:
 		var env: Environment = _world_env.environment
+		env.fog_sky_affect = 0.05 if is_low else 0.12
 		env.adjustment_enabled = true
 		env.adjustment_contrast = 1.02 if is_low else (1.07 if is_high else 1.05)
 		env.adjustment_saturation = 1.0 if is_low else (1.12 if is_high else 1.08)

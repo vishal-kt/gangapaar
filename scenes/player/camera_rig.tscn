@@ -12,13 +12,13 @@ spring_arm_path = NodePath("PitchPivot/SpringArm3D")
 camera_path = NodePath("PitchPivot/SpringArm3D/Camera3D")
 
 [node name="PitchPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.961262, 0.275637, 0, -0.275637, 0.961262, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0.970296, 0.241922, 0, -0.241922, 0.970296, 0, 0, 0)
 
 [node name="SpringArm3D" type="SpringArm3D" parent="PitchPivot"]
 collision_mask = 64
 shape = SubResource("SphereShape3D_arm")
-spring_length = 4.8
-margin = 0.12
+spring_length = 4.5
+margin = 0.18
 
 [node name="Camera3D" type="Camera3D" parent="PitchPivot/SpringArm3D"]
 current = true

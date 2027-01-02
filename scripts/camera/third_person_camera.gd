@@ -7,15 +7,15 @@ const _VehicleMath := preload("res://scripts/vehicles/vehicle_math.gd")
 
 @export_group("Target & Offset")
 @export var target_path: NodePath
-@export var follow_offset: Vector3 = Vector3(0.0, 1.55, 0.0)
+@export var follow_offset: Vector3 = Vector3(0.0, 1.62, 0.0)
 @export var follow_smoothing: float = 12.0
 
 @export_group("Orbit & Feel")
 @export var touch_yaw_speed: float = 0.0045
 @export var touch_pitch_speed: float = 0.0038
-@export var min_pitch_deg: float = -25.0
+@export var min_pitch_deg: float = -22.0
 @export var max_pitch_deg: float = 60.0
-@export var default_arm_length: float = 4.8
+@export var default_arm_length: float = 4.5
 
 @export_group("Vehicle Follow")
 @export var vehicle_transition_smoothing: float = 5.0
@@ -33,10 +33,10 @@ var _pitch_pivot: Node3D = null
 var _spring_arm: SpringArm3D = null
 var _camera: Camera3D = null
 var _yaw_rad: float = 0.0
-var _pitch_rad: float = deg_to_rad(-16.0)
+var _pitch_rad: float = deg_to_rad(-14.0)
 
-var _base_arm_length: float = 4.8
-var _base_follow_offset: Vector3 = Vector3(0.0, 1.55, 0.0)
+var _base_arm_length: float = 4.5
+var _base_follow_offset: Vector3 = Vector3(0.0, 1.62, 0.0)
 var _base_fov: float = 60.0
 var _in_vehicle_mode: bool = false
 var _vehicle_arm_delta: float = 0.0

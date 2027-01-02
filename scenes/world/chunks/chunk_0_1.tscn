@@ -1,7 +1,11 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
 [ext_resource type="Script" path="res://scripts/world/landmark_trigger.gd" id="2_trigger"]
+[ext_resource type="Script" path="res://scripts/graphics/surface_material_applier.gd" id="3_matapp"]
+[ext_resource type="Script" path="res://scripts/graphics/road_details_builder.gd" id="4_road"]
+[ext_resource type="Script" path="res://scripts/graphics/building_facade_builder.gd" id="5_facade"]
+[ext_resource type="Script" path="res://scripts/graphics/chunk_environment_populator.gd" id="6_pop"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.61, 0.56, 0.46, 1)
@@ -54,6 +58,18 @@ chunk_coord = Vector2i(0, 1)
 chunk_id = "chunk_0_1"
 biome = "residential"
 
+[node name="SurfaceMaterialApplier" type="Node" parent="."]
+script = ExtResource("3_matapp")
+assignments = {
+"NavigationRegion3D/Buildings/HouseNE/MeshInstance3D": "plaster_house_sage",
+"NavigationRegion3D/Buildings/HouseNW/MeshInstance3D": "plaster_house_ochre",
+"NavigationRegion3D/Buildings/HouseSE/MeshInstance3D": "plaster_house_ochre",
+"NavigationRegion3D/Buildings/HouseSW/MeshInstance3D": "plaster_house_sage",
+"NavigationRegion3D/Roads/MohallaCrossEW": "dusty_road",
+"NavigationRegion3D/Roads/MohallaLaneNS": "dusty_road",
+"NavigationRegion3D/Terrain/MeshInstance3D": "soil_mud"
+}
+
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 
 [node name="Terrain" type="StaticBody3D" parent="NavigationRegion3D"]
@@ -77,6 +93,13 @@ mesh = SubResource("Mesh_road_ns")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.042, 0)
 mesh = SubResource("Mesh_road_ew")
 
+[node name="RoadDetails" type="Node3D" parent="NavigationRegion3D/Roads"]
+script = ExtResource("4_road")
+has_ew_main_road = false
+has_ns_road = true
+is_mohalla_junction = true
+add_ew_shoulders = false
+
 [node name="Buildings" type="Node3D" parent="NavigationRegion3D"]
 
 [node name="HouseNW" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
@@ -90,6 +113,12 @@ shape = SubResource("Shape_house")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/HouseNW"]
 mesh = SubResource("Mesh_house_a")
 
+[node name="FacadeBuilder" type="Node" parent="NavigationRegion3D/Buildings/HouseNW"]
+script = ExtResource("5_facade")
+archetype = 6
+building_size = Vector3(11, 4.6, 10)
+has_rooftop_tank = true
+
 [node name="HouseNE" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2.3, -12)
 collision_layer = 65
@@ -100,6 +129,11 @@ shape = SubResource("Shape_house")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/HouseNE"]
 mesh = SubResource("Mesh_house_b")
+
+[node name="FacadeBuilder" type="Node" parent="NavigationRegion3D/Buildings/HouseNE"]
+script = ExtResource("5_facade")
+archetype = 6
+building_size = Vector3(11, 4.6, 10)
 
 [node name="HouseSW" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 2.3, 12)
@@ -112,6 +146,11 @@ shape = SubResource("Shape_house")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/HouseSW"]
 mesh = SubResource("Mesh_house_b")
 
+[node name="FacadeBuilder" type="Node" parent="NavigationRegion3D/Buildings/HouseSW"]
+script = ExtResource("5_facade")
+archetype = 7
+building_size = Vector3(11, 4.6, 10)
+
 [node name="HouseSE" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2.3, 12)
 collision_layer = 65
@@ -123,9 +162,22 @@ shape = SubResource("Shape_house")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/HouseSE"]
 mesh = SubResource("Mesh_house_a")
 
+[node name="FacadeBuilder" type="Node" parent="NavigationRegion3D/Buildings/HouseSE"]
+script = ExtResource("5_facade")
+archetype = 7
+building_size = Vector3(11, 4.6, 10)
+has_rooftop_tank = true
+
 [node name="Props" type="Node3D" parent="."]
 
 [node name="Foliage" type="Node3D" parent="."]
+
+[node name="EnvPopulator" type="Node3D" parent="Foliage"]
+script = ExtResource("6_pop")
+biome = "residential"
+chunk_seed = 130
+has_ew_road = true
+has_ns_road = true
 
 [node name="Interactables" type="Node3D" parent="."]
 
