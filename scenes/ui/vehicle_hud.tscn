@@ -3,27 +3,32 @@
 [ext_resource type="Script" path="res://scripts/ui/vehicle_hud_ui.gd" id="1_vhud"]
 
 [sub_resource type="StyleBoxFlat" id="Style_veh_btn"]
-bg_color = Color(0.11, 0.15, 0.22, 0.76)
+bg_color = Color(0.1, 0.12, 0.16, 0.8)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.95, 0.96, 1, 0.62)
+border_color = Color(0.94, 0.76, 0.38, 0.72)
 corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
 
 [sub_resource type="StyleBoxFlat" id="Style_speed_bg"]
-bg_color = Color(0.05, 0.08, 0.12, 0.68)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 14.0
-content_margin_bottom = 6.0
+bg_color = Color(0.08, 0.09, 0.12, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.94, 0.76, 0.38, 0.55)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 16.0
+content_margin_top = 7.0
+content_margin_right = 16.0
+content_margin_bottom = 7.0
 
 [node name="VehicleHUD" type="Control"]
 visible = false
@@ -101,17 +106,17 @@ theme_override_constants/separation = 16
 custom_minimum_size = Vector2(96, 92)
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("Style_veh_btn")
-text = "<"
+text = "◀"
 
 [node name="SteerRightButton" type="Button" parent="SafeMargin/RootOverlay/LeftSteerControls"]
 custom_minimum_size = Vector2(96, 92)
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("Style_veh_btn")
-text = ">"
+text = "▶"
 
 [node name="RightDriveControls" type="Control" parent="SafeMargin/RootOverlay"]
 layout_mode = 1

@@ -1,7 +1,9 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
 [ext_resource type="Script" path="res://scripts/world/landmark_trigger.gd" id="2_trigger"]
+[ext_resource type="Script" path="res://scripts/graphics/surface_material_applier.gd" id="3_matapp"]
+[ext_resource type="Script" path="res://scripts/graphics/chunk_environment_populator.gd" id="4_pop"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.56, 0.54, 0.36, 1)
@@ -47,6 +49,15 @@ chunk_coord = Vector2i(1, 1)
 chunk_id = "chunk_1_1"
 biome = "farmland"
 
+[node name="SurfaceMaterialApplier" type="Node" parent="."]
+script = ExtResource("3_matapp")
+assignments = {
+"NavigationRegion3D/Roads/FieldTrackEW": "dusty_road",
+"NavigationRegion3D/Terrain/MeshInstance3D": "farmland_soil",
+"Props/MustardPlot": "crop_mustard",
+"Props/WheatPlot": "crop_green"
+}
+
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 
 [node name="Terrain" type="StaticBody3D" parent="NavigationRegion3D"]
@@ -79,6 +90,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 24)
 mesh = SubResource("Mesh_plot_wheat")
 
 [node name="Foliage" type="Node3D" parent="."]
+
+[node name="EnvPopulator" type="Node3D" parent="Foliage"]
+script = ExtResource("4_pop")
+biome = "farmland"
+chunk_seed = 150
+has_ew_road = true
 
 [node name="Interactables" type="Node3D" parent="."]
 

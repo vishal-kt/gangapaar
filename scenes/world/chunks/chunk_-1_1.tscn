@@ -1,6 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
+[ext_resource type="Script" path="res://scripts/graphics/surface_material_applier.gd" id="2_matapp"]
+[ext_resource type="Script" path="res://scripts/graphics/building_facade_builder.gd" id="3_facade"]
+[ext_resource type="Script" path="res://scripts/graphics/chunk_environment_populator.gd" id="4_pop"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.6, 0.55, 0.45, 1)
@@ -38,6 +41,15 @@ chunk_coord = Vector2i(-1, 1)
 chunk_id = "chunk_-1_1"
 biome = "residential"
 
+[node name="SurfaceMaterialApplier" type="Node" parent="."]
+script = ExtResource("2_matapp")
+assignments = {
+"NavigationRegion3D/Buildings/HouseA/MeshInstance3D": "plaster_cream",
+"NavigationRegion3D/Buildings/HouseB/MeshInstance3D": "plaster_house_ochre",
+"NavigationRegion3D/Roads/LaneEW": "dusty_road",
+"NavigationRegion3D/Terrain/MeshInstance3D": "soil_mud"
+}
+
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 
 [node name="Terrain" type="StaticBody3D" parent="NavigationRegion3D"]
@@ -70,6 +82,12 @@ shape = SubResource("Shape_house")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/HouseA"]
 mesh = SubResource("Mesh_house")
 
+[node name="FacadeBuilder" type="Node" parent="NavigationRegion3D/Buildings/HouseA"]
+script = ExtResource("3_facade")
+archetype = 6
+building_size = Vector3(11, 4.4, 9)
+has_rooftop_tank = true
+
 [node name="HouseB" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.2, 13)
 collision_layer = 65
@@ -81,9 +99,20 @@ shape = SubResource("Shape_house")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/HouseB"]
 mesh = SubResource("Mesh_house")
 
+[node name="FacadeBuilder" type="Node" parent="NavigationRegion3D/Buildings/HouseB"]
+script = ExtResource("3_facade")
+archetype = 7
+building_size = Vector3(11, 4.4, 9)
+
 [node name="Props" type="Node3D" parent="."]
 
 [node name="Foliage" type="Node3D" parent="."]
+
+[node name="EnvPopulator" type="Node3D" parent="Foliage"]
+script = ExtResource("4_pop")
+biome = "residential"
+chunk_seed = 170
+has_ew_road = true
 
 [node name="Interactables" type="Node3D" parent="."]
 

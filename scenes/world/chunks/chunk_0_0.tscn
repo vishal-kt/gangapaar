@@ -1,9 +1,12 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
 [ext_resource type="Script" path="res://scripts/world/landmark_trigger.gd" id="2_trigger"]
 [ext_resource type="Script" path="res://scripts/graphics/surface_material_applier.gd" id="3_matapp"]
 [ext_resource type="PackedScene" path="res://scenes/effects/dust_motes.tscn" id="4_dust"]
+[ext_resource type="Script" path="res://scripts/graphics/road_details_builder.gd" id="5_road"]
+[ext_resource type="Script" path="res://scripts/graphics/building_facade_builder.gd" id="6_facade"]
+[ext_resource type="Script" path="res://scripts/graphics/chunk_environment_populator.gd" id="7_pop"]
 
 [sub_resource type="BoxShape3D" id="Shape_ground"]
 size = Vector3(96, 1, 96)
@@ -101,6 +104,11 @@ mesh = SubResource("Mesh_road_ew")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.042, 0)
 mesh = SubResource("Mesh_road_ns")
 
+[node name="RoadDetails" type="Node3D" parent="NavigationRegion3D/Roads"]
+script = ExtResource("5_road")
+has_ns_road = true
+is_bazaar_junction = true
+
 [node name="Buildings" type="Node3D" parent="NavigationRegion3D"]
 
 [node name="GangaRaamDhaba" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
@@ -117,6 +125,13 @@ mesh = SubResource("Mesh_dhaba")
 [node name="Awning" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/GangaRaamDhaba"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 5.5)
 mesh = SubResource("Mesh_awning")
+
+[node name="FacadeBuilder" type="Node" parent="NavigationRegion3D/Buildings/GangaRaamDhaba"]
+script = ExtResource("6_facade")
+archetype = 0
+building_size = Vector3(14, 4.4, 9)
+sign_text = "GANGA RAAM DHABA"
+sign_bg_color = Color(0.55, 0.2, 0.12, 1)
 
 [node name="KiranaStore" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.1, -15)
@@ -137,6 +152,13 @@ mesh = SubResource("Mesh_awning")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 4.05)
 mesh = SubResource("Mesh_shutter")
 
+[node name="FacadeBuilder" type="Node" parent="NavigationRegion3D/Buildings/KiranaStore"]
+script = ExtResource("6_facade")
+archetype = 1
+building_size = Vector3(12, 4.2, 8)
+sign_text = "KIRANA STORE"
+sign_bg_color = Color(0.14, 0.34, 0.42, 1)
+
 [node name="BholenathSweets" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 2.1, 15)
 collision_layer = 65
@@ -155,6 +177,13 @@ mesh = SubResource("Mesh_awning")
 [node name="Shutter" type="MeshInstance3D" parent="NavigationRegion3D/Buildings/BholenathSweets"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, -4.05)
 mesh = SubResource("Mesh_shutter")
+
+[node name="FacadeBuilder" type="Node" parent="NavigationRegion3D/Buildings/BholenathSweets"]
+script = ExtResource("6_facade")
+archetype = 2
+building_size = Vector3(12, 4.2, 8)
+sign_text = "BHOLENATH SWEETS"
+sign_bg_color = Color(0.52, 0.16, 0.24, 1)
 
 [node name="BrickCompoundWall" type="StaticBody3D" parent="NavigationRegion3D/Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.1, 14)
@@ -181,6 +210,13 @@ mesh = SubResource("Mesh_bench")
 
 [node name="DustMotes" parent="Foliage" instance=ExtResource("4_dust")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -2)
+
+[node name="EnvPopulator" type="Node3D" parent="Foliage"]
+script = ExtResource("7_pop")
+biome = "bazaar"
+chunk_seed = 100
+has_ew_road = true
+has_ns_road = true
 
 [node name="Interactables" type="Node3D" parent="."]
 

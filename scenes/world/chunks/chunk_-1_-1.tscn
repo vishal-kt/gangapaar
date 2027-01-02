@@ -1,6 +1,8 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/chunk_data.gd" id="1_chunk"]
+[ext_resource type="Script" path="res://scripts/graphics/surface_material_applier.gd" id="2_matapp"]
+[ext_resource type="Script" path="res://scripts/graphics/chunk_environment_populator.gd" id="3_pop"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.54, 0.52, 0.36, 1)
@@ -38,6 +40,14 @@ chunk_coord = Vector2i(-1, -1)
 chunk_id = "chunk_-1_-1"
 biome = "farmland"
 
+[node name="SurfaceMaterialApplier" type="Node" parent="."]
+script = ExtResource("2_matapp")
+assignments = {
+"NavigationRegion3D/Buildings/TubeWellShed/MeshInstance3D": "plaster_cream",
+"NavigationRegion3D/Terrain/MeshInstance3D": "farmland_soil",
+"Props/FarmlandPlot": "crop_green"
+}
+
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 
 [node name="Terrain" type="StaticBody3D" parent="NavigationRegion3D"]
@@ -73,6 +83,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.125, -10)
 mesh = SubResource("Mesh_crop")
 
 [node name="Foliage" type="Node3D" parent="."]
+
+[node name="EnvPopulator" type="Node3D" parent="Foliage"]
+script = ExtResource("3_pop")
+biome = "farmland"
+chunk_seed = 180
 
 [node name="Interactables" type="Node3D" parent="."]
 
